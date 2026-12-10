@@ -117,6 +117,7 @@
       <div class="field-row"><div class="field-label">일시</div><input class="field-input" id="info-date" /></div>
       <div class="field-row"><div class="field-label">장소</div><input class="field-input" id="info-place" /></div>
       <div class="field-row"><div class="field-label">주소</div><input class="field-input" id="info-addr" /></div>
+      <div class="field-row"><div class="field-label">위치 경로 링크 (네이버·카카오 지도 등)</div><input class="field-input" id="info-mapUrl" type="url" placeholder="https://naver.me/..." /></div>
       <div class="field-row"><div class="field-label">총 인원</div><input class="field-input" id="info-total" readonly style="background:#f0efec;color:var(--text-muted);" /></div>
     </div>
     <div class="car-section">
@@ -190,6 +191,7 @@ function initDB() {
         document.getElementById('info-date').value    = data.info.date    || '';
         document.getElementById('info-place').value   = data.info.place   || '';
         document.getElementById('info-addr').value    = data.info.addr    || '';
+        document.getElementById('info-mapUrl').value  = data.info.mapUrl  || '';
       }
       if (data && data.cars) {
         _cars = normalizeCars(data.cars);
@@ -433,12 +435,15 @@ function collectData() {
 
 function saveToFirebase() {
   if (!_dbRef) { showToast('Firebase 연결 중입니다. 잠시 후 다시 시도하세요.'); return; }
+  var mapUrl = document.getElementById('info-mapUrl').value.trim();
+  if (mapUrl && !/^https?:\/\//i.test(mapUrl)) { showToast('위치 링크는 http:// 또는 https:// 로 시작해야 합니다'); return; }
   var data = {
     info: {
       funeral: document.getElementById('info-funeral').value,
       date:    document.getElementById('info-date').value,
       place:   document.getElementById('info-place').value,
       addr:    document.getElementById('info-addr').value,
+      mapUrl:  mapUrl,
       total:   document.getElementById('info-total').value,
     },
     cars: collectData(),
