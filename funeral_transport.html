@@ -57,6 +57,7 @@
     .guardian-tooltip{display:none;margin-top:8px;font-size:11.5px;color:var(--text-secondary);background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:6px 14px;font-family:var(--font);letter-spacing:0}
     .guardian-tooltip.show{display:block}
   </style>
+<script src="https://cgn210-alt.github.io/updated.js"></script>
 </head>
 <body>
 
@@ -136,6 +137,7 @@ function loadData() {
       }
       // 헤더 정보 업데이트
       if (data.info) {
+        if (data.info.updatedAt) cgnUpdated(data.info.updatedAt);
         document.getElementById('metaFuneral').textContent = '장례 : ' + (data.info.funeral || '');
         document.getElementById('metaDate').textContent    = data.info.date  || '';
         document.getElementById('metaPlace').textContent   = data.info.place || '';

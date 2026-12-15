@@ -80,6 +80,7 @@
     .toast { position:fixed; top:70px; left:50%; transform:translateX(-50%) translateY(-10px); background:#1a1916; color:#fff; font-size:13px; padding:10px 20px; border-radius:20px; opacity:0; transition:opacity 0.2s, transform 0.2s; z-index:100; white-space:nowrap; pointer-events:none; }
     .toast.show { opacity:1; transform:translateX(-50%) translateY(0); }
   </style>
+<script src="https://cgn210-alt.github.io/updated.js"></script>
 </head>
 <body>
 
@@ -124,6 +125,7 @@
       <div class="car-section-title">차량별 탑승 정보</div>
       <div id="carEditorList"></div>
     </div>
+    <div id="cgn-updated"></div>
   </div>
 
   <div class="save-bar">
@@ -187,6 +189,7 @@ function initDB() {
       document.getElementById('statusText').textContent = 'Firebase 연결됨 — 저장 시 즉시 반영';
       var data = snap.val();
       if (data && data.info) {
+        if (data.info.updatedAt) cgnUpdated(data.info.updatedAt);
         document.getElementById('info-funeral').value = data.info.funeral || '';
         document.getElementById('info-date').value    = data.info.date    || '';
         document.getElementById('info-place').value   = data.info.place   || '';
@@ -448,8 +451,9 @@ function saveToFirebase() {
     },
     cars: collectData(),
   };
+  data.info.updatedAt = Date.now(); // 하단 '최종 수정' 표시용
   _dbRef.set(data)
-    .then(function() { showToast('저장 완료 — 배차표 앱에 즉시 반영되었습니다'); })
+    .then(function() { showToast('저장 완료 — 배차표 앱에 즉시 반영되었습니다'); cgnUpdated(data.info.updatedAt); })
     .catch(function(err) { showToast('저장 실패: ' + err.message); });
 }
 
