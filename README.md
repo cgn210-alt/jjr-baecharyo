@@ -1,4 +1,4 @@
-# jjr-baecharyo — 조문 차량 배차표
+# jjr-baecharyo — 차량배차
 
 장례(조문) 참석 시 차량 탑승 배차 안내 및 관리.
 

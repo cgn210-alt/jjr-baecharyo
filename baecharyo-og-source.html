@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet" />
+<!-- 카카오톡 등 링크 공유 썸네일(baecharyo-og.png) 원본. 1200x630 으로 캡처해서 PNG 로 저장 -->
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; }
+  html, body { width:1200px; height:630px; overflow:hidden; }
+  body {
+    font-family:'Noto Sans KR', sans-serif;
+    position:relative;
+    background:
+      radial-gradient(900px 600px at 0% -10%, rgba(255,255,255,0.16), transparent 55%),
+      linear-gradient(135deg, #123a75 0%, #1a4f9c 50%, #3b7ad1 100%);
+  }
+  .frame { position:absolute; inset:22px; border:2px solid rgba(255,255,255,0.3); border-radius:18px; }
+  .pill {
+    position:absolute; top:64px; left:68px;
+    font-size:18px; font-weight:700; letter-spacing:0.18em;
+    color:#123a75; background:#fff; padding:8px 20px; border-radius:30px;
+  }
+  .title { position:absolute; top:128px; left:64px; font-size:104px; font-weight:900; line-height:1.2; color:#fff; text-shadow:0 3px 14px rgba(0,0,0,0.18); }
+  .subtitle { position:absolute; top:282px; left:68px; font-size:28px; font-weight:700; color:#e6efff; line-height:1.65; }
+  .chips { position:absolute; top:400px; left:68px; display:flex; gap:10px; }
+  .chip { font-size:19px; font-weight:700; color:#fff; padding:7px 16px; border-radius:22px; }
+  .footer-tag {
+    position:absolute; bottom:56px; left:68px;
+    font-size:19px; font-weight:700; color:#123a75;
+    background:rgba(255,255,255,0.92); padding:7px 18px; border-radius:24px;
+  }
+  .art { position:absolute; right:56px; bottom:74px; }
+</style>
+</head>
+<body>
+
+<div class="frame"></div>
+<div class="pill">CGN 차량 안내</div>
+<div class="title">차량배차</div>
+<div class="subtitle">차량별 운전자 · 탑승 인원<br>출발 일시와 장소를 한눈에</div>
+<div class="chips">
+  <span class="chip" style="background:#e8620a">스타리아</span>
+  <span class="chip" style="background:#6c3dd4">셀토스</span>
+  <span class="chip" style="background:#1e9e50">K3</span>
+  <span class="chip" style="background:#0e8a86">아반떼</span>
+  <span class="chip" style="background:#1a6fd4;box-shadow:inset 0 0 0 2px rgba(255,255,255,.5)">소나타</span>
+</div>
+<div class="footer-tag">cgn210-alt.github.io/jjr-baecharyo</div>
+
+<!-- 승합차 + 배차 명단 카드 -->
+<svg class="art" width="500" height="440" viewBox="0 0 500 440" xmlns="http://www.w3.org/2000/svg">
+  <!-- 명단 카드 -->
+  <g transform="translate(250 6) rotate(6)">
+    <rect x="0" y="0" width="200" height="232" rx="18" fill="#ffffff" />
+    <rect x="70" y="-12" width="60" height="26" rx="8" fill="#cfe0f5" />
+    <circle cx="34" cy="56" r="14" fill="#e8620a" />
+    <rect x="58" y="50" width="112" height="12" rx="6" fill="#d7e2f2" />
+    <circle cx="34" cy="106" r="14" fill="#6c3dd4" />
+    <rect x="58" y="100" width="96" height="12" rx="6" fill="#d7e2f2" />
+    <circle cx="34" cy="156" r="14" fill="#1e9e50" />
+    <rect x="58" y="150" width="104" height="12" rx="6" fill="#d7e2f2" />
+    <circle cx="34" cy="206" r="14" fill="#0e8a86" />
+    <rect x="58" y="200" width="82" height="12" rx="6" fill="#d7e2f2" />
+  </g>
+  <!-- 바닥 그림자 -->
+  <ellipse cx="220" cy="410" rx="212" ry="15" fill="rgba(0,0,0,0.18)" />
+  <!-- 승합차 차체 -->
+  <path d="M20 372 L20 248 Q20 214 52 210 L82 206 L130 156 Q142 144 162 144 L370 144 Q398 144 404 172 L416 240 L416 372 Q416 386 402 386 L34 386 Q20 386 20 372 Z" fill="#ffffff" />
+  <!-- 창문 -->
+  <path d="M96 210 L138 166 Q144 160 154 160 L196 160 L196 210 Z" fill="#cfe0f5" />
+  <rect x="210" y="160" width="84" height="50" rx="6" fill="#cfe0f5" />
+  <rect x="306" y="160" width="86" height="50" rx="6" fill="#cfe0f5" />
+  <!-- 문 선, 손잡이 -->
+  <line x1="203" y1="160" x2="203" y2="370" stroke="#dbe4f0" stroke-width="4" />
+  <line x1="300" y1="160" x2="300" y2="370" stroke="#dbe4f0" stroke-width="4" />
+  <rect x="172" y="230" width="24" height="7" rx="3.5" fill="#c4d1e3" />
+  <rect x="270" y="230" width="24" height="7" rx="3.5" fill="#c4d1e3" />
+  <!-- 라이트 -->
+  <rect x="20" y="262" width="22" height="18" rx="6" fill="#ffd27a" />
+  <rect x="402" y="262" width="14" height="22" rx="5" fill="#ff8a6b" />
+  <!-- 범퍼 줄 -->
+  <rect x="20" y="334" width="396" height="9" fill="#e3eaf4" />
+  <!-- 바퀴 -->
+  <circle cx="104" cy="386" r="44" fill="#1f2530" />
+  <circle cx="104" cy="386" r="18" fill="#c9d1dc" />
+  <circle cx="338" cy="386" r="44" fill="#1f2530" />
+  <circle cx="338" cy="386" r="18" fill="#c9d1dc" />
+</svg>
+
+</body>
+</html>

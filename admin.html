@@ -3,7 +3,14 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
-  <title>배차표 관리자</title>
+  <title>차량배차 관리자</title>
+  <meta property="og:title" content="차량배차 관리자" />
+  <meta property="og:description" content="차량별 운전자·탑승 인원 입력" />
+  <meta property="og:type" content="website" />
+  <meta property="og:image" content="https://cgn210-alt.github.io/jjr-baecharyo/baecharyo-og.png?v=1" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta name="twitter:card" content="summary_large_image" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet" />
@@ -52,6 +59,7 @@
     .badge-k3      { background:#1e9e50; color:#fff; }
     .badge-staria  { background:#e8620a; color:#fff; }
     .badge-celtos  { background:#6c3dd4; color:#fff; }
+    .badge-avante  { background:#0e8a86; color:#fff; }
     .badge-reserve { background:#b0aca4; color:#fff; }
     .admin-car-info { flex:1; min-width:0; }
     .admin-car-name { font-size:14px; font-weight:500; color:var(--text-primary); }
@@ -87,7 +95,7 @@
 <!-- 로그인 -->
 <div class="login-screen" id="loginScreen">
   <div class="login-card">
-    <div class="login-title">배차표 관리자</div>
+    <div class="login-title">차량배차 관리자</div>
     <div class="login-sub">관리자 계정으로 로그인하세요</div>
     <input type="email" id="emailInput" class="field-input" placeholder="이메일" style="margin-bottom:8px;text-align:left;letter-spacing:0;" onkeydown="if(event.key==='Enter')document.getElementById('pwInput').focus()" />
     <input type="password" id="pwInput" placeholder="비밀번호" onkeydown="if(event.key==='Enter')doLogin()" />
@@ -100,7 +108,7 @@
 <div class="admin-screen" id="adminScreen">
   <div class="admin-header">
     <div>
-      <div class="admin-header-title">배차표 관리자</div>
+      <div class="admin-header-title">차량배차 관리자</div>
       <div class="admin-header-sub">저장하면 배차표 앱에 즉시 반영됩니다</div>
     </div>
     <button class="btn-logout" onclick="doLogout()">로그아웃</button>
@@ -198,6 +206,7 @@ function initDB() {
       }
       if (data && data.cars) {
         _cars = normalizeCars(data.cars);
+        if (data.fleetVer !== FLEET_VER) _cars = applyFleet(_cars);
       } else {
         _cars = defaultCars();
         setDefaultInfo();
@@ -221,6 +230,7 @@ function normalizeCars(raw) {
     return {
       no:         c.no         || '',
       type:       c.type       || '',
+      fuel:       c.fuel       || '',
       plate:      c.plate      || '',
       dept:       c.dept       || '',
       driver:     c.driver     || '',
@@ -231,19 +241,36 @@ function normalizeCars(raw) {
   });
 }
 
-function defaultCars() {
-  return [
-    { no:'1호', type:'소나타', plate:'5311', badge:'badge-sonata', dept:'경영본부', count:4, driver:'서정민', passengers:['대표','경영본부장','퐁당제작본부장'] },
-    { no:'2호', type:'K3', plate:'1440', badge:'badge-k3', dept:'AI혁신팀, 사목, 콘텐츠제작1실', count:4, driver:'김보름', passengers:['김창호','이예랑','백주희'] },
-    { no:'3호', type:'스타리아', plate:'2526', badge:'badge-staria', dept:'퐁당네트워크사역팀, 콘텐츠제작1실', count:8, driver:'안기성', passengers:['강아름','양진아','송유진','박지오','황사라','김희경','유진주'] },
-    { no:'4호', type:'스타리아', plate:'2527', badge:'badge-staria', dept:'콘텐츠제작2실', count:8, driver:'편효원', passengers:['김경숙','심성순','심수정','이성우','김성현','최규섭','민채원'] },
-    { no:'5호', type:'스타리아', plate:'8423', badge:'badge-staria', dept:'콘텐츠플랫폼기획실, 전략기획실', count:8, driver:'유정호', passengers:['성정현','박은초롱','하성은','백린','현아영','지효선','양은주'] },
-    { no:'6호', type:'셀토스', plate:'2459', badge:'badge-celtos', dept:'경영관리실', count:4, driver:'강태욱', passengers:['주웅현','김병준','엄기원'] },
-    { no:'7호', type:'셀토스', plate:'2460', badge:'badge-celtos', dept:'제작기술실', count:3, driver:'이명준', passengers:['박민수','안정기'] },
-    { no:'8호', type:'셀토스', plate:'2461', badge:'badge-celtos', dept:'디자인실, 해외사업팀', count:4, driver:'김영균', passengers:['정민정','배정은','최효선'] },
-    { no:'9호', type:'K3', plate:'2457', badge:'badge-k3', dept:'예비차량', count:0, driver:'', passengers:[] },
-  ];
+// 회사 차량 목록 (관리 · 차종 · 유종 · 차량 번호). 바꾸면 FLEET_VER를 올림
+var FLEET_VER = 2;
+var FLEET = [
+  { no:'경영', type:'K3',      fuel:'휘발유', plate:'177호 2457' }, // 경영본부
+  { no:'퐁당', type:'K3',      fuel:'휘발유', plate:'177허 1440' }, // 퐁당제작본부
+  { no:'홍보', type:'아반떼',   fuel:'휘발유', plate:'181호 1476' },
+  { no:'1호',  type:'셀토스',   fuel:'휘발유', plate:'177호 2459' },
+  { no:'2호',  type:'셀토스',   fuel:'경유',   plate:'177호 2460' },
+  { no:'3호',  type:'셀토스',   fuel:'경유',   plate:'177호 2461' },
+  { no:'5호',  type:'스타리아', fuel:'경유',   plate:'177호 2526' },
+  { no:'6호',  type:'스타리아', fuel:'경유',   plate:'177호 2527' },
+  { no:'7호',  type:'스타리아', fuel:'경유',   plate:'177호 2528' },
+  { no:'대표', type:'소나타',   fuel:'휘발유', plate:'177하 5311' },
+  { no:'8호',  type:'스타리아', fuel:'경유',   plate:'177호 8423' },
+];
+
+function plateKey(plate) { return String(plate || '').replace(/\D/g, '').slice(-4); }
+
+// 예전 저장본은 차량 번호 끝 4자리로 맞춰 부서·운전자·탑승인원을 이어받고, 차량 정보는 새 목록으로 바꿈
+function applyFleet(oldCars) {
+  return FLEET.map(function(v) {
+    var o = (oldCars || []).filter(function(c) { return plateKey(c.plate) === plateKey(v.plate); })[0] || {};
+    return {
+      no: v.no, type: v.type, fuel: v.fuel, plate: v.plate, badge: typeToBadge(v.type),
+      dept: o.dept || '', driver: o.driver || '', count: o.count || 0, passengers: o.passengers || [],
+    };
+  });
 }
+
+function defaultCars() { return applyFleet([]); }
 
 function setDefaultInfo() {
   document.getElementById('info-funeral').value = '정지훈 팀장 부친상 (故 정제민(남))';
@@ -257,6 +284,7 @@ function typeToBadge(type) {
   if (type === 'K3')       return 'badge-k3';
   if (type === '스타리아') return 'badge-staria';
   if (type === '셀토스')   return 'badge-celtos';
+  if (type === '아반떼')   return 'badge-avante';
   return 'badge-reserve';
 }
 
@@ -307,6 +335,8 @@ function renderOneEditor(idx) {
         '<input class="field-input" id="type-' + idx + '" value="' + esc(c.type) + '" oninput="onTypeChange(' + idx + ')" /></div>' +
       '<div class="field-row"><div class="field-label">번호판</div>' +
         '<input class="field-input" id="plate-' + idx + '" value="' + esc(c.plate) + '" oninput="onPlateChange(' + idx + ')" /></div>' +
+      '<div class="field-row"><div class="field-label">유종</div>' +
+        '<input class="field-input" id="fuel-' + idx + '" value="' + esc(c.fuel) + '" /></div>' +
       '<div class="field-row"><div class="field-label">부서명</div>' +
         '<input class="field-input" id="dept-' + idx + '" value="' + esc(c.dept) + '" oninput="onDeptChange(' + idx + ')" /></div>' +
       '<div class="field-row"><div class="field-label">운전자</div>' +
@@ -425,6 +455,7 @@ function collectData() {
       no:     c.no,
       type:   document.getElementById('type-'   + idx).value,
       plate:  document.getElementById('plate-'  + idx).value,
+      fuel:   document.getElementById('fuel-'   + idx).value,
       dept:   document.getElementById('dept-'   + idx).value,
       driver: document.getElementById('driver-' + idx).value || '',
       count:  parseInt(document.getElementById('count-'  + idx).value) || 0,
@@ -450,6 +481,7 @@ function saveToFirebase() {
       total:   document.getElementById('info-total').value,
     },
     cars: collectData(),
+    fleetVer: FLEET_VER,
   };
   data.info.updatedAt = Date.now(); // 하단 '최종 수정' 표시용
   _dbRef.set(data)
