@@ -72,3 +72,16 @@ button:active:not(:disabled), .tap:active { transform: scale(.97); }
 .sheet-ok { background: #1a4f9c; color: #fff; }
 .sheet-ok.danger { background: #c4320a; }
 @media (min-width: 600px) { .sheet-wrap { align-items: center; } .sheet { border-radius: 22px; transform: translateY(20px) scale(.97); opacity: 0; transition: transform .28s var(--ease), opacity .2s; } .sheet-wrap.show .sheet { opacity: 1; } }
+
+/* 고르기 창 목록 */
+.sheet-title { font-size: 16px; font-weight: 700; letter-spacing: -0.03em; text-align: center; padding: 0 0 12px; }
+.pick-list { display: flex; flex-direction: column; gap: 4px; }
+.pick-row { display: flex; align-items: center; gap: 12px; width: 100%; padding: 11px 12px; border: none; border-radius: 14px; background: transparent; text-align: left; cursor: pointer; }
+.pick-row:active { background: #f1efea; }
+.pick-row.on { background: #eef3fb; }
+.pick-icon { display: inline-flex; align-items: center; justify-content: center; width: 38px; height: 38px; flex-shrink: 0; border-radius: 12px; background: #f1efea; color: #5c5a55; }
+.pick-row.on .pick-icon { background: #1a4f9c; color: #fff; }
+.pick-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.pick-name { font-size: 15px; font-weight: 600; color: #1a1916; line-height: 1.3; }
+.pick-desc { font-size: 12.5px; color: #9c9990; line-height: 1.4; }
+.pick-check { width: 18px; color: #1a4f9c; flex-shrink: 0; }

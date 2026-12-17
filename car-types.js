@@ -87,11 +87,16 @@ function purposeTitle(p) { return (p && p !== '기타') ? p + ' 차량배차' : 
 // ── 안내 항목 ─────────────────────────────────
 // 항목 종류: text(글), map(지도·주소), tel(연락처), link(링크 버튼)
 var ITEM_TYPES = [
-  { key:'text', name:'글' },
-  { key:'map',  name:'지도' },
-  { key:'tel',  name:'연락처' },
-  { key:'link', name:'링크' }
+  { key:'text', name:'글',     desc:'일시·장소·안내 문장',
+    icon:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 7h14M5 12h14M5 17h9"/></svg>' },
+  { key:'map',  name:'지도',   desc:'주소를 쓰면 지도와 길찾기 버튼이 나옴',
+    icon:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>' },
+  { key:'tel',  name:'연락처', desc:'전화번호를 누르면 바로 전화',
+    icon:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"/></svg>' },
+  { key:'link', name:'링크',   desc:'누르면 열리는 버튼',
+    icon:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg>' }
 ];
+function itemTypeInfo(key) { return ITEM_TYPES.filter(function(t) { return t.key === key; })[0] || ITEM_TYPES[0]; }
 
 // 처음 쓰는 안내 틀
 function defaultInfoItems() {
@@ -146,5 +151,38 @@ function appConfirm(msg, okLabel, danger) {
     w.querySelector('.sheet-cancel').onclick = function() { close(false); };
     w.querySelector('.sheet-ok').onclick = function() { close(true); };
     w.addEventListener('click', function(e) { if (e.target === w) close(false); });
+  });
+}
+
+// ── 아래에서 올라오는 고르기 창 ──
+// options: [{ key, name, desc, icon(svg 문자열) }]. 고른 key를, 닫으면 null을 돌려줌
+function appPick(title, options, current) {
+  return new Promise(function(resolve) {
+    var w = document.createElement('div');
+    w.className = 'sheet-wrap';
+    w.innerHTML = '<div class="sheet" role="dialog" aria-modal="true"><div class="sheet-grip"></div>' +
+      '<div class="sheet-title"></div><div class="pick-list"></div></div>';
+    w.querySelector('.sheet-title').textContent = title;
+    var list = w.querySelector('.pick-list');
+    options.forEach(function(o) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'pick-row' + (o.key === current ? ' on' : '');
+      b.innerHTML = '<span class="pick-icon">' + (o.icon || '') + '</span>' +
+        '<span class="pick-text"><span class="pick-name"></span><span class="pick-desc"></span></span>' +
+        '<span class="pick-check">' + (o.key === current ? '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg>' : '') + '</span>';
+      b.querySelector('.pick-name').textContent = o.name;
+      b.querySelector('.pick-desc').textContent = o.desc || '';
+      b.onclick = function() { close(o.key); };
+      list.appendChild(b);
+    });
+    document.body.appendChild(w);
+    requestAnimationFrame(function() { requestAnimationFrame(function() { w.classList.add('show'); }); });
+    function close(v) {
+      w.classList.remove('show');
+      setTimeout(function() { w.remove(); }, 320);
+      resolve(v);
+    }
+    w.addEventListener('click', function(e) { if (e.target === w) close(null); });
   });
 }
