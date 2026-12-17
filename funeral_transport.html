@@ -26,8 +26,8 @@
     .total-badge{display:inline-block;margin-top:10px;background:var(--accent-bg);color:var(--accent-text);border-radius:20px;padding:4px 16px;font-size:13px;font-weight:500}
     .legend{display:flex;gap:12px;flex-wrap:wrap;padding:9px 16px;background:var(--surface);border-bottom:1px solid var(--border);justify-content:center}
     .legend-item{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--text-secondary)}
-    .legend-dot{width:13px;height:13px;border-radius:50%}
-    .ld-sonata{background:#1a6fd4}.ld-k3{background:#1e9e50}.ld-staria{background:#e8620a}.ld-celtos{background:#6c3dd4}.ld-avante{background:#0e8a86}
+    .legend-item .car-badge{width:22px;height:22px}
+    .car-no{font-size:11.5px;font-weight:700;color:var(--text-secondary);background:var(--bg);border-radius:5px;padding:1px 6px;flex-shrink:0}
     .search-wrap{padding:10px 16px;background:var(--surface);border-bottom:1px solid var(--border)}
     .search-wrap input{width:100%;font-family:var(--font);font-size:14px;color:var(--text-primary);background:var(--surface-sub);border:1px solid var(--border);border-radius:var(--radius);padding:9px 14px;outline:none}
     .search-wrap input::placeholder{color:var(--text-muted)}
@@ -66,6 +66,7 @@
     .guardian-tooltip.show{display:block}
   </style>
 <script src="https://cgn210-alt.github.io/updated.js"></script>
+<script src="car-types.js"></script>
 </head>
 <body>
 
@@ -81,13 +82,7 @@
   <div class="total-badge" id="totalBadge">불러오는 중...</div>
 </div>
 
-<div class="legend">
-  <div class="legend-item"><div class="legend-dot ld-sonata"></div>소나타</div>
-  <div class="legend-item"><div class="legend-dot ld-k3"></div>K3</div>
-  <div class="legend-item"><div class="legend-dot ld-staria"></div>스타리아</div>
-  <div class="legend-item"><div class="legend-dot ld-celtos"></div>셀토스</div>
-  <div class="legend-item"><div class="legend-dot ld-avante"></div>아반떼</div>
-</div>
+<div class="legend" id="legend"></div>
 
 <div class="search-wrap">
   <input type="text" id="searchInput" placeholder="이름, 부서, 차량 검색" />
@@ -147,7 +142,14 @@ function loadData() {
       // 헤더 정보 업데이트
       if (data.info) {
         if (data.info.updatedAt) cgnUpdated(data.info.updatedAt);
-        document.getElementById('metaFuneral').textContent = '장례 : ' + (data.info.funeral || '');
+        var purpose = data.info.purpose || '장례조문';
+        var title = data.info.title || purposeTitle(purpose);
+        document.querySelector('.header-title').textContent = title;
+        document.title = title;
+        var isFuneral = (purpose === '장례조문');
+        var main = data.info.funeral || '';
+        document.getElementById('metaFuneral').textContent = main ? (isFuneral ? '장례 : ' : '') + main : '';
+        document.getElementById('mapLink').textContent = isFuneral ? '장례식장 위치·길찾기' : '위치·길찾기';
         document.getElementById('metaDate').textContent    = data.info.date  || '';
         document.getElementById('metaPlace').textContent   = data.info.place || '';
         document.getElementById('metaAddr').textContent    = data.info.addr  || '';
@@ -200,7 +202,7 @@ function toCarsArray(raw) {
         dept:       String(c.dept   || ''),
         driver:     String(c.driver || ''),
         count:      parseInt(c.count) || 0,
-        badge:      String(c.badge  || 'badge-reserve'),
+        badge:      typeToBadge(c.type),
         passengers: toArr(c.passengers)
       };
     });
@@ -227,9 +229,10 @@ function renderCards(list) {
       : '<span style="font-size:12.5px;color:#9c9990">미정</span>';
     card.innerHTML =
       '<div class="car-card-header" onclick="toggle(this)">' +
-        '<div class="car-badge ' + c.badge + '">' + c.no + '</div>' +
+        '<div class="car-badge ' + c.badge + '" title="' + c.type + '">' + carIconSvg(c.type) + '</div>' +
         '<div class="car-info">' +
           '<div class="car-name-row">' +
+            (c.no ? '<span class="car-no">' + c.no + '</span>' : '') +
             '<span class="car-name">' + c.type + '</span>' +
             '<span class="car-plate">' + c.plate + '</span>' +
           '</div>' +
@@ -255,6 +258,11 @@ function toggle(h) {
   h.nextElementSibling.classList.toggle('open');
   h.querySelector('.chevron').classList.toggle('open');
 }
+
+// ── 차종 범례 ──
+document.getElementById('legend').innerHTML = CAR_TYPES.map(function(t) {
+  return '<div class="legend-item"><div class="car-badge ' + t.cls + '">' + carIconSvg(t.type, 14) + '</div>' + t.type + '</div>';
+}).join('');
 
 // ── 검색 ──────────────────────────────────────────
 document.getElementById('searchInput').addEventListener('input', applyFilter);

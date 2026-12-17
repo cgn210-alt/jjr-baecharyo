@@ -61,6 +61,10 @@
     .badge-celtos  { background:#6c3dd4; color:#fff; }
     .badge-avante  { background:#0e8a86; color:#fff; }
     .badge-reserve { background:#b0aca4; color:#fff; }
+    .admin-car-no { font-size:11.5px; font-weight:700; color:var(--text-secondary); background:var(--bg); border-radius:5px; padding:1px 6px; margin-right:6px; }
+    .purpose-row { display:flex; flex-wrap:wrap; gap:6px; }
+    .purpose-btn { font-family:var(--font); font-size:13px; color:var(--text-secondary); background:var(--surface-sub); border:1px solid var(--border); border-radius:18px; padding:6px 14px; cursor:pointer; }
+    .purpose-btn.on { color:#fff; background:var(--accent); border-color:var(--accent); font-weight:500; }
     .admin-car-info { flex:1; min-width:0; }
     .admin-car-name { font-size:14px; font-weight:500; color:var(--text-primary); }
     .admin-car-sub { font-size:12px; color:var(--text-secondary); margin-top:2px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
@@ -89,6 +93,7 @@
     .toast.show { opacity:1; transform:translateX(-50%) translateY(0); }
   </style>
 <script src="https://cgn210-alt.github.io/updated.js"></script>
+<script src="car-types.js"></script>
 </head>
 <body>
 
@@ -122,7 +127,9 @@
   <div class="admin-content">
     <div class="section">
       <div class="section-title">기본 정보</div>
-      <div class="field-row"><div class="field-label">장례 정보</div><input class="field-input" id="info-funeral" /></div>
+      <div class="field-row"><div class="field-label">목적</div><div class="purpose-row" id="purposeRow"></div></div>
+      <div class="field-row"><div class="field-label">제목 (목적을 고르면 자동으로 바뀌며, 직접 고칠 수 있음)</div><input class="field-input" id="info-title" placeholder="차량배차" /></div>
+      <div class="field-row"><div class="field-label" id="label-funeral">장례 정보</div><input class="field-input" id="info-funeral" /></div>
       <div class="field-row"><div class="field-label">일시</div><input class="field-input" id="info-date" /></div>
       <div class="field-row"><div class="field-label">장소</div><input class="field-input" id="info-place" /></div>
       <div class="field-row"><div class="field-label">주소</div><input class="field-input" id="info-addr" /></div>
@@ -191,6 +198,7 @@ window.addEventListener('load', function() {
 });
 
 function initDB() {
+    setPurpose(_purpose, false);
     _dbRef = firebase.database().ref('baecharyo');
     _dbRef.on('value', function(snap) {
       document.getElementById('statusDot').classList.add('connected');
@@ -198,6 +206,8 @@ function initDB() {
       var data = snap.val();
       if (data && data.info) {
         if (data.info.updatedAt) cgnUpdated(data.info.updatedAt);
+        setPurpose(data.info.purpose || '장례조문', false);
+        document.getElementById('info-title').value = data.info.title || purposeTitle(_purpose);
         document.getElementById('info-funeral').value = data.info.funeral || '';
         document.getElementById('info-date').value    = data.info.date    || '';
         document.getElementById('info-place').value   = data.info.place   || '';
@@ -235,7 +245,7 @@ function normalizeCars(raw) {
       dept:       c.dept       || '',
       driver:     c.driver     || '',
       count:      c.count      || 0,
-      badge:      c.badge      || 'badge-reserve',
+      badge:      typeToBadge(c.type),
       passengers: p,
     };
   });
@@ -279,13 +289,19 @@ function setDefaultInfo() {
   document.getElementById('info-addr').value    = '서울시 노원구 노원로 75';
 }
 
-function typeToBadge(type) {
-  if (type === '소나타')   return 'badge-sonata';
-  if (type === 'K3')       return 'badge-k3';
-  if (type === '스타리아') return 'badge-staria';
-  if (type === '셀토스')   return 'badge-celtos';
-  if (type === '아반떼')   return 'badge-avante';
-  return 'badge-reserve';
+// ── 목적 (제목) ─────────────────────────────
+var _purpose = '장례조문';
+function setPurpose(p, updateTitle) {
+  _purpose = p;
+  document.getElementById('purposeRow').innerHTML = PURPOSES.map(function(x) {
+    return '<button type="button" class="purpose-btn' + (x === p ? ' on' : '') + '" onclick="setPurpose(\'' + x + '\', true)">' + x + '</button>';
+  }).join('');
+  document.getElementById('label-funeral').textContent = (p === '장례조문') ? '장례 정보' : '내용';
+  if (updateTitle) {
+    var t = document.getElementById('info-title');
+    t.value = purposeTitle(p);
+    if (p === '기타') t.focus();
+  }
 }
 
 // ── 인증 ──────────────────────────────────────
@@ -323,9 +339,9 @@ function renderOneEditor(idx) {
   var card = document.getElementById('car-card-' + idx);
   card.innerHTML =
     '<div class="admin-car-header" id="hdr-' + idx + '" onclick="toggleEditor(' + idx + ')">' +
-      '<div class="car-badge ' + c.badge + '" id="badge-' + idx + '">' + c.no + '</div>' +
+      '<div class="car-badge ' + c.badge + '" id="badge-' + idx + '" title="' + esc(c.type) + '">' + carIconSvg(c.type, 18) + '</div>' +
       '<div class="admin-car-info">' +
-        '<div class="admin-car-name" id="hdr-name-' + idx + '">' + c.type + ' · ' + c.plate + '</div>' +
+        '<div class="admin-car-name">' + (c.no ? '<span class="admin-car-no">' + esc(c.no) + '</span>' : '') + '<span id="hdr-name-' + idx + '">' + c.type + ' · ' + c.plate + '</span></div>' +
         '<div class="admin-car-sub"  id="hdr-dept-' + idx + '">' + c.dept + '</div>' +
       '</div>' +
       '<div class="chevron" id="chv-' + idx + '">&#8964;</div>' +
@@ -420,6 +436,7 @@ function onTypeChange(idx) {
   var v = document.getElementById('type-' + idx).value;
   document.getElementById('hdr-name-' + idx).textContent = v + ' · ' + (_cars[idx].plate || '');
   document.getElementById('badge-' + idx).className = 'car-badge ' + typeToBadge(v);
+  document.getElementById('badge-' + idx).innerHTML = carIconSvg(v, 18);
   _cars[idx].badge = typeToBadge(v);
 }
 function onPlateChange(idx) {
@@ -473,6 +490,8 @@ function saveToFirebase() {
   if (mapUrl && !/^https?:\/\//i.test(mapUrl)) { showToast('위치 링크는 http:// 또는 https:// 로 시작해야 합니다'); return; }
   var data = {
     info: {
+      purpose: _purpose,
+      title:   document.getElementById('info-title').value.trim() || purposeTitle(_purpose),
       funeral: document.getElementById('info-funeral').value,
       date:    document.getElementById('info-date').value,
       place:   document.getElementById('info-place').value,
