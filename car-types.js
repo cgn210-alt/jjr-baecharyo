@@ -2,24 +2,34 @@
 var CAR_ICONS = {
   sedan: '<path d="M2.5 16v-3.2L5 9h8.5l3.6 3.4H20a1.5 1.5 0 0 1 1.5 1.5V16"/><path d="M2.5 16h19"/><circle cx="7" cy="16.5" r="1.7"/><circle cx="17" cy="16.5" r="1.7"/>',
   suv:   '<path d="M2.5 16V10l2-3.5h10L18 10h2a1.5 1.5 0 0 1 1.5 1.5V16"/><path d="M2.5 16h19"/><path d="M10 6.5V10M2.5 10H18"/><circle cx="7" cy="16.5" r="1.7"/><circle cx="17" cy="16.5" r="1.7"/>',
+  truck: '<path d="M2.5 16V6.5h11V16"/><path d="M13.5 9.5H18l3.5 3.5V16"/><path d="M2.5 16h19"/><circle cx="7" cy="16.5" r="1.7"/><circle cx="17" cy="16.5" r="1.7"/>',
   van:   '<path d="M2.5 16V7.5a1.5 1.5 0 0 1 1.5-1.5h11l6.5 5.5V16"/><path d="M2.5 16h19"/><path d="M15 6v5.5h6.5M9 6v5.5M2.5 11.5H15"/><circle cx="7" cy="16.5" r="1.7"/><circle cx="17" cy="16.5" r="1.7"/>'
 };
 
-// 차종 → 색 클래스, 아이콘
+// 차종 → 색, 아이콘 (목록 순서 = 범례 순서). 차종 이름 앞부분이 같으면 같은 차종으로 봄(예: 스타렉스 밴 → 스타렉스)
 var CAR_TYPES = [
-  { type:'소나타',   cls:'badge-sonata', icon:'sedan' },
-  { type:'K3',       cls:'badge-k3',     icon:'sedan' },
-  { type:'아반떼',   cls:'badge-avante', icon:'sedan' },
-  { type:'셀토스',   cls:'badge-celtos', icon:'suv' },
-  { type:'스타리아', cls:'badge-staria', icon:'van' }
+  { type:'소나타',   label:'소나타',      cls:'badge-sonata',  color:'#1a6fd4', icon:'sedan' },
+  { type:'K3',       label:'K3',          cls:'badge-k3',      color:'#1e9e50', icon:'sedan' },
+  { type:'아반떼',   label:'아반떼',      cls:'badge-avante',  color:'#0e8a86', icon:'sedan' },
+  { type:'셀토스',   label:'셀토스',      cls:'badge-celtos',  color:'#6c3dd4', icon:'suv' },
+  { type:'스타리아', label:'스타리아',    cls:'badge-staria',  color:'#e8620a', icon:'van' },
+  { type:'스타렉스', label:'스타렉스',   cls:'badge-starex',  color:'#a0522d', icon:'van' },
+  { type:'포터',     label:'포터',       cls:'badge-porter',  color:'#4b5563', icon:'truck' }
 ];
 
+// 차종 색을 한 곳에서 정함 (두 화면 공통)
+document.write('<style>' + CAR_TYPES.map(function(t) {
+  return '.' + t.cls + '{background:' + t.color + ';color:#fff}';
+}).join('') + '.badge-reserve{background:#b0aca4;color:#fff}</style>');
+
+function typeKey(s) { return String(s || '').replace(/[\s()]/g, '').toUpperCase(); }
+
 function carTypeInfo(type) {
-  var t = String(type || '').trim().toUpperCase();
+  var t = typeKey(type);
   for (var i = 0; i < CAR_TYPES.length; i++) {
-    if (CAR_TYPES[i].type.toUpperCase() === t) return CAR_TYPES[i];
+    if (t && t.indexOf(typeKey(CAR_TYPES[i].type)) === 0) return CAR_TYPES[i];
   }
-  return { type: type, cls: 'badge-reserve', icon: 'sedan' };
+  return { type: type, label: type, cls: 'badge-reserve', color:'#b0aca4', icon: 'sedan' };
 }
 
 function typeToBadge(type) { return carTypeInfo(type).cls; }
@@ -28,6 +38,46 @@ function carIconSvg(type, size) {
   var s = size || 20;
   return '<svg width="' + s + '" height="' + s + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
     CAR_ICONS[carTypeInfo(type).icon] + '</svg>';
+}
+
+// ── 회사 차량 목록 ───────────────────────────
+// 번호 · 전용 표기 · 차종 · 유종 · 차량 번호. 바꾸면 FLEET_VER를 올림(저장된 배차는 차량 번호 끝 4자리로 이어받음)
+var FLEET_VER = 3;
+var FLEET = [
+  { no:'1호',  owner:'대표',           type:'소나타',      fuel:'휘발유', plate:'177하 5311' },
+  { no:'2호',  owner:'경영본부장',     type:'K3',          fuel:'휘발유', plate:'177호 2457' },
+  { no:'3호',  owner:'퐁당제작본부장', type:'K3',          fuel:'휘발유', plate:'177허 1440' },
+  { no:'4호',  owner:'홍보단장',       type:'아반떼',      fuel:'휘발유', plate:'181호 1476' },
+  { no:'5호',  owner:'', type:'셀토스',      fuel:'휘발유', plate:'177호 2459' },
+  { no:'6호',  owner:'', type:'셀토스',      fuel:'경유',   plate:'177호 2460' },
+  { no:'7호',  owner:'', type:'셀토스',      fuel:'경유',   plate:'177호 2461' },
+  { no:'8호',  owner:'', type:'스타리아',    fuel:'경유',   plate:'177호 2526' },
+  { no:'9호',  owner:'', type:'스타리아',    fuel:'경유',   plate:'177호 2527' },
+  { no:'10호', owner:'', type:'스타리아',    fuel:'경유',   plate:'177호 2528' },
+  { no:'11호', owner:'', type:'스타리아',    fuel:'경유',   plate:'177호 8423' },
+  { no:'12호', owner:'', type:'스타렉스 밴', fuel:'경유',   plate:'95수 7338' },
+  { no:'13호', owner:'', type:'포터2(탑차)', fuel:'경유',   plate:'81고 5210' }
+];
+
+function plateKey(plate) { return String(plate || '').replace(/\D/g, '').slice(-4); }
+
+// 저장된 배차(부서·운전자·탑승인원)를 차량 번호 끝 4자리로 맞춰 새 목록에 옮김
+function applyFleet(oldCars) {
+  return FLEET.map(function(v) {
+    var o = (oldCars || []).filter(function(c) { return plateKey(c.plate) === plateKey(v.plate); })[0] || {};
+    return {
+      no: v.no, owner: v.owner, type: v.type, fuel: v.fuel, plate: v.plate, badge: typeToBadge(v.type),
+      dept: o.dept || '', driver: o.driver || '', count: o.count || 0, passengers: o.passengers || []
+    };
+  });
+}
+
+// 유종 표시 (휘발유 초록, 경유 주황)
+function fuelChip(fuel, id) {
+  var f = String(fuel || '').trim();
+  var cls = f.indexOf('경유') >= 0 ? ' diesel' : (f.indexOf('휘발유') >= 0 ? ' gas' : '');
+  return '<span class="car-fuel' + cls + '"' + (id ? ' id="' + id + '"' : '') + (f ? '' : ' style="display:none"') + '>' +
+    f.replace(/&/g,'&amp;').replace(/</g,'&lt;') + '</span>';
 }
 
 // 배차 목적 → 기본 제목
@@ -73,4 +123,28 @@ function infoItemsFrom(info) {
     { type:'tel',  label:'연락처',   value:'' },
     { type:'text', label:'대중교통', value:'' }
   ];
+}
+
+// ── 아래에서 올라오는 확인 창 (브라우저 기본 confirm 대신) ──
+function appConfirm(msg, okLabel, danger) {
+  return new Promise(function(resolve) {
+    var w = document.createElement('div');
+    w.className = 'sheet-wrap';
+    w.innerHTML = '<div class="sheet" role="dialog" aria-modal="true"><div class="sheet-grip"></div>' +
+      '<div class="sheet-msg"></div><div class="sheet-btns">' +
+      '<button type="button" class="sheet-cancel">취소</button>' +
+      '<button type="button" class="sheet-ok' + (danger ? ' danger' : '') + '"></button></div></div>';
+    w.querySelector('.sheet-msg').textContent = msg;
+    w.querySelector('.sheet-ok').textContent = okLabel || '확인';
+    document.body.appendChild(w);
+    requestAnimationFrame(function() { requestAnimationFrame(function() { w.classList.add('show'); }); });
+    function close(v) {
+      w.classList.remove('show');
+      setTimeout(function() { w.remove(); }, 320);
+      resolve(v);
+    }
+    w.querySelector('.sheet-cancel').onclick = function() { close(false); };
+    w.querySelector('.sheet-ok').onclick = function() { close(true); };
+    w.addEventListener('click', function(e) { if (e.target === w) close(false); });
+  });
 }

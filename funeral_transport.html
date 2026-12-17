@@ -2,7 +2,8 @@
 <html lang="ko">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#ffffff" />
   <title>차량배차</title>
   <meta property="og:title" content="차량배차" />
   <meta property="og:description" content="차량별 운전자·탑승 인원·출발 안내" />
@@ -12,63 +13,64 @@
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
   <meta name="twitter:card" content="summary_large_image" />
-  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="app.css" />
   <style>
     *{box-sizing:border-box;margin:0;padding:0}
-    :root{--bg:#f5f4f1;--surface:#fff;--surface-sub:#f9f8f6;--border:#e4e2dc;--border-strong:#c8c5bc;--text-primary:#1a1916;--text-secondary:#5c5a55;--text-muted:#9c9990;--accent-bg:#eef3fb;--accent-text:#1a4f9c;--radius:10px;--font:'Noto Sans KR',sans-serif}
-    body{font-family:var(--font);background:var(--bg);color:var(--text-primary);min-height:100vh;-webkit-font-smoothing:antialiased}
-    .header{background:var(--surface);border-bottom:1px solid var(--border);padding:14px 18px 12px;text-align:center;position:sticky;top:0;z-index:10}
-    .header-title{font-size:20px;font-weight:700;letter-spacing:-.5px;margin-bottom:6px}
-    .total-badge{display:inline-block;background:var(--accent-bg);color:var(--accent-text);border-radius:20px;padding:4px 16px;font-size:13px;font-weight:500}
-    .info{display:none;margin:12px 14px 2px;background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:4px 16px}
-    .info-row{display:flex;gap:12px;padding:11px 0;border-bottom:1px solid var(--border)}
+    :root{--bg:#f5f4f1;--surface:#fff;--surface-sub:#f9f8f6;--border:#e8e5df;--border-strong:#c8c5bc;--text-primary:#1a1916;--text-secondary:#5c5a55;--text-muted:#9c9990;--accent-bg:#eef3fb;--accent-text:#1a4f9c}
+    body{background:var(--bg);color:var(--text-primary);min-height:100vh;-webkit-font-smoothing:antialiased}
+
+    .header{background:rgba(255,255,255,.92);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border-bottom:1px solid var(--border);padding:14px 64px 12px;text-align:center;position:sticky;top:0;z-index:10}
+    .header-title{font-size:20px;font-weight:700;letter-spacing:-.03em;line-height:1.3;margin-bottom:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .total-badge{display:inline-flex;align-items:center;height:24px;background:var(--accent-bg);color:var(--accent-text);border-radius:12px;padding:0 12px;font-size:13px;font-weight:600;line-height:1;white-space:nowrap}
+    .admin-btn{position:absolute;right:12px;top:50%;transform:translateY(-50%);display:inline-flex;align-items:center;gap:5px;height:32px;font-size:12.5px;font-weight:600;line-height:1;color:var(--text-secondary);background:var(--surface-sub);border:1px solid var(--border);border-radius:10px;padding:0 10px;text-decoration:none;white-space:nowrap}
+    .admin-btn:active{transform:translateY(-50%) scale(.96)}
+
+    .info{display:none;margin:12px 14px 2px;background:var(--surface);border:1px solid var(--border);border-radius:18px;box-shadow:var(--shadow);padding:4px 16px}
+    .info-row{display:flex;gap:12px;padding:13px 0;border-bottom:1px solid var(--border)}
     .info-row:last-child{border-bottom:none}
-    .info-label{font-size:12px;font-weight:500;color:var(--text-muted);min-width:56px;flex-shrink:0;padding-top:2px}
-    .info-val{flex:1;min-width:0;font-size:14px;line-height:1.6;white-space:pre-line;word-break:keep-all;overflow-wrap:anywhere}
-    .info-val a.tel{color:var(--accent-text);font-weight:500;text-decoration:none;border-bottom:1px solid currentColor}
-    .info-map{display:block;width:100%;height:210px;border:0;border-radius:10px;margin-top:8px;background:var(--surface-sub)}
-    .info-btns{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
-    .info-btn{display:inline-block;font-size:13px;font-weight:500;color:#fff;background:var(--accent-text);border-radius:20px;padding:6px 16px;text-decoration:none;white-space:nowrap}
-    .legend{display:flex;gap:12px;flex-wrap:wrap;padding:9px 16px;background:var(--surface);border-bottom:1px solid var(--border);justify-content:center}
-    .legend-item{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--text-secondary)}
-    .legend-item .car-badge{width:22px;height:22px}
-    .car-no{font-size:11.5px;font-weight:700;color:var(--text-secondary);background:var(--bg);border-radius:5px;padding:1px 6px;flex-shrink:0}
-    .search-wrap{padding:10px 16px;background:var(--surface);border-bottom:1px solid var(--border)}
-    .search-wrap input{width:100%;font-family:var(--font);font-size:14px;color:var(--text-primary);background:var(--surface-sub);border:1px solid var(--border);border-radius:var(--radius);padding:9px 14px;outline:none}
+    .info-label{font-size:13px;font-weight:600;color:var(--text-muted);width:60px;flex-shrink:0;line-height:1.6;white-space:nowrap}
+    .info-val{flex:1;min-width:0;font-size:15px;line-height:1.6;white-space:pre-line}
+    .info-val a.tel{color:var(--accent-text);font-weight:600;text-decoration:none;border-bottom:1px solid currentColor;white-space:nowrap}
+    .info-map{display:block;width:100%;height:210px;border:0;border-radius:14px;margin-top:8px;background:var(--surface-sub)}
+    .info-btns{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+    .info-btn{display:inline-flex;align-items:center;justify-content:center;height:38px;font-size:14px;font-weight:600;line-height:1;color:#fff;background:var(--accent-text);border-radius:12px;padding:0 18px;text-decoration:none;white-space:nowrap}
+
+    .legend{display:grid;grid-template-columns:repeat(4,1fr);gap:8px 4px;margin:12px 14px 0;padding:12px 14px;background:var(--surface);border:1px solid var(--border);border-radius:18px;box-shadow:var(--shadow)}
+    .legend-item{display:flex;align-items:center;gap:6px;font-size:13px;font-weight:500;line-height:1;color:var(--text-secondary);white-space:nowrap}
+    .legend-item .car-badge{width:22px;height:22px;border-radius:7px}
+
+    .search-wrap{padding:12px 14px 0}
+    .search-wrap input{width:100%;height:44px;font-size:15px;color:var(--text-primary);background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:0 14px;outline:none;box-shadow:var(--shadow);transition:border-color .2s}
+    .search-wrap input:focus{border-color:var(--accent-text)}
     .search-wrap input::placeholder{color:var(--text-muted)}
-    .car-list{padding:14px 14px 32px;display:flex;flex-direction:column;gap:10px}
-    .car-card{background:var(--surface);border:1px solid var(--border);border-radius:14px;overflow:hidden}
-    .car-card-header{display:flex;align-items:center;gap:11px;padding:12px 14px;cursor:pointer;user-select:none;-webkit-tap-highlight-color:transparent;transition:background .12s}
+
+    .car-list{padding:12px 14px 28px;display:flex;flex-direction:column;gap:10px}
+    .car-card{background:var(--surface);border:1px solid var(--border);border-radius:18px;box-shadow:var(--shadow);overflow:hidden}
+    .car-card-header{display:flex;align-items:center;gap:11px;padding:12px 12px 12px 14px;cursor:pointer;user-select:none;transition:background .15s}
     .car-card-header:active{background:var(--surface-sub)}
-    .car-badge{width:38px;height:38px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11.5px;font-weight:700;flex-shrink:0}
-    .badge-sonata{background:#1a6fd4;color:#fff}.badge-k3{background:#1e9e50;color:#fff}.badge-staria{background:#e8620a;color:#fff}.badge-celtos{background:#6c3dd4;color:#fff}.badge-avante{background:#0e8a86;color:#fff}.badge-reserve{background:#b0aca4;color:#fff}
+    .car-badge{width:38px;height:38px;border-radius:12px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
     .car-info{flex:1;min-width:0}
-    .car-name-row{display:flex;align-items:center;gap:8px}
-    .car-name{font-size:14px;font-weight:500}
-    .car-plate{font-size:12.5px;font-weight:700;font-family:'Courier New',monospace;background:var(--bg);border:1px solid var(--border-strong);border-radius:5px;padding:1px 7px;letter-spacing:.8px}
-    .car-dept{font-size:12px;color:var(--text-secondary);margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
     .car-meta{display:flex;flex-direction:column;align-items:flex-end;gap:3px;flex-shrink:0}
-    .person-count{font-size:13px;font-weight:500}
-    .driver-name{font-size:11.5px;color:var(--text-muted)}
-    .chevron{color:var(--text-muted);font-size:18px;line-height:1;transition:transform .2s;flex-shrink:0;margin-left:2px}
+    .person-count{font-size:13.5px;font-weight:600;white-space:nowrap}
+    .driver-name{font-size:12px;color:var(--text-muted);white-space:nowrap}
+    .chevron{color:var(--text-muted);font-size:18px;line-height:1;transition:transform .3s var(--ease);flex-shrink:0}
     .chevron.open{transform:rotate(180deg)}
-    .car-card-body{display:none;padding:12px 14px 14px;gap:9px;flex-direction:column;border-top:1px solid var(--border);background:var(--surface-sub)}
-    .car-card-body.open{display:flex}
-    .detail-row{display:flex;gap:10px;align-items:flex-start}
-    .detail-label{font-size:11.5px;color:var(--text-muted);min-width:44px;flex-shrink:0;padding-top:3px;font-weight:500}
-    .detail-val{font-size:13.5px;line-height:1.6}
-    .passenger-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:2px}
-    .pchip{background:var(--surface);border:1px solid var(--border);border-radius:7px;padding:4px 10px;font-size:12.5px}
-    .no-result{text-align:center;padding:48px 0;font-size:13px;color:var(--text-muted);display:none}
-    .loading{text-align:center;padding:60px 0;font-size:13px;color:var(--text-muted)}
-    @import url('https://fonts.googleapis.com/css2?family=Share+Tech+Mono&display=swap');
-    .footer{text-align:center;padding:20px 16px;border-top:1px solid var(--border);margin-top:4px}
-    .footer-line{display:block;font-family:'Share Tech Mono',monospace;letter-spacing:2px;margin:4px 0}
-    .footer-cgn{font-size:15px;color:var(--text-secondary);font-weight:400}
-    .footer-guardian{font-size:13px;color:var(--text-muted);cursor:pointer;text-decoration:underline dotted;-webkit-tap-highlight-color:transparent}
-    .footer-date{font-size:11px;color:var(--text-muted);letter-spacing:0}
-    .guardian-tooltip{display:none;margin-top:8px;font-size:11.5px;color:var(--text-secondary);background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:6px 14px;font-family:var(--font);letter-spacing:0}
-    .guardian-tooltip.show{display:block}
+    .car-card-body{background:var(--surface-sub)}
+    .car-card-body .expand-inner>div{padding:12px 14px 14px;display:flex;flex-direction:column;gap:9px;border-top:1px solid var(--border)}
+    .detail-row{display:flex;gap:10px;align-items:baseline}
+    .detail-label{font-size:13px;color:var(--text-muted);width:56px;flex-shrink:0;font-weight:600;white-space:nowrap}
+    .detail-val{font-size:15px;line-height:1.6}
+    .passenger-chips{display:flex;flex-wrap:wrap;gap:6px}
+    .pchip{display:inline-flex;align-items:center;height:28px;background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:0 10px;font-size:13.5px;line-height:1;white-space:nowrap}
+    .no-result{text-align:center;padding:48px 0;font-size:13.5px;color:var(--text-muted);display:none}
+    .loading{text-align:center;padding:60px 0;font-size:13.5px;color:var(--text-muted)}
+
+    .footer{text-align:center;padding:18px 16px 0;border-top:1px solid var(--border);margin-top:4px}
+    .footer-row{display:flex;justify-content:center;align-items:center;gap:6px;font-size:13px;color:var(--text-muted)}
+    .footer-cgn{font-weight:700;color:var(--text-secondary);letter-spacing:.08em}
+    .footer-guardian{cursor:pointer;letter-spacing:.06em;text-decoration:underline dotted}
+    .guardian-tooltip{display:none;margin-top:8px;font-size:12px;color:var(--text-secondary);background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:6px 14px}
+    .guardian-tooltip.show{display:inline-block;animation:appIn .3s var(--ease) both}
   </style>
 <script src="https://cgn210-alt.github.io/updated.js"></script>
 <script src="car-types.js"></script>
@@ -78,35 +80,40 @@
 <div class="header">
   <div class="header-title">차량배차</div>
   <div class="total-badge" id="totalBadge">불러오는 중...</div>
+  <a class="admin-btn" href="admin.html" title="관리자 로그인">
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>관리자
+  </a>
 </div>
 
-<div class="info" id="infoBox"></div>
+<div class="info app-in" id="infoBox"></div>
 
-<div class="legend" id="legend"></div>
+<div class="legend app-in" id="legend"></div>
 
-<div class="search-wrap">
+<div class="search-wrap app-in">
   <input type="text" id="searchInput" placeholder="이름, 부서, 차량 검색" />
 </div>
 
 <div class="car-list" id="carList">
-  <div class="loading">데이터를 불러오는 중입니다...</div>
+  <div class="loading">불러오는 중입니다...</div>
 </div>
 <div class="no-result" id="noResult">검색 결과가 없습니다</div>
 
 <div class="footer">
   <div class="footer-row">
     <span class="footer-cgn">CGN</span>
-    <span class="footer-sep">·</span>
+    <span>·</span>
     <span class="footer-guardian" id="guardianBtn">GUARDIAN</span>
-    <span class="footer-sep">·</span>
-    <span class="footer-date">2026.07.13</span>
   </div>
   <div class="guardian-tooltip" id="guardianTooltip">경영관리실 실장 주웅현</div>
+  <div id="cgn-updated"></div>
 </div>
 
 <script>
 // ── 전역 ──────────────────────────────────────────
 var allCars = [];
+var _lastCars = '';          // 같은 자료면 다시 그리지 않음(펼친 카드 유지)
+var _openKeys = {};          // 펼쳐 둔 차량(차량 번호 끝 4자리)
+var _firstRender = true;
 var DB_URL = 'https://cgn-love-default-rtdb.asia-southeast1.firebasedatabase.app/baecharyo.json';
 var POLL_INTERVAL = 10000; // 10초마다 갱신
 
@@ -115,11 +122,7 @@ function applyFilter() {
   var q = document.getElementById('searchInput').value.trim().toLowerCase();
   if (!q) { renderCards(allCars); return; }
   renderCards(allCars.filter(function(c) {
-    return c.no.toLowerCase().includes(q) ||
-      c.type.toLowerCase().includes(q) ||
-      c.plate.toLowerCase().includes(q) ||
-      c.dept.toLowerCase().includes(q) ||
-      c.driver.toLowerCase().includes(q) ||
+    return [c.no, c.type, c.plate, c.owner, c.dept, c.driver].some(function(v) { return v.toLowerCase().includes(q); }) ||
       c.passengers.some(function(p) { return String(p).toLowerCase().includes(q); });
   }));
 }
@@ -135,40 +138,38 @@ function loadData() {
       if (!data) {
         if (!allCars.length) {
           document.getElementById('carList').innerHTML =
-            '<div class="loading" style="color:#c0392b">데이터 없음 — 관리자 페이지에서 저장해 주세요.</div>';
+            '<div class="loading" style="color:#c0392b">자료가 없습니다 — 관리자 화면에서 저장해 주세요.</div>';
         }
         return;
       }
-      // 헤더 정보 업데이트
-      if (data.info) {
-        if (data.info.updatedAt) cgnUpdated(data.info.updatedAt);
-        var purpose = data.info.purpose || '장례조문';
-        var title = data.info.title || purposeTitle(purpose);
-        document.querySelector('.header-title').textContent = title;
-        document.title = title;
-        document.getElementById('totalBadge').textContent  = data.info.total || '';
-        renderInfo(infoItemsFrom(data.info));
-      }
-      // 데이터만 업데이트 — 화면은 applyFilter가 관리
-      var newCars = toCarsArray(data.cars);
-      var firstLoad = (allCars.length === 0);
-      allCars = newCars;
-      // 최초 로드이거나 검색어 없을 때만 전체 렌더링
-      // 검색 중이면 검색 결과 유지
-      var q = document.getElementById('searchInput').value.trim();
-      if (firstLoad || !q) {
-        applyFilter();
-      }
+      var info = data.info || {};
+      if (info.updatedAt) cgnUpdated(info.updatedAt);
+      var title = info.title || purposeTitle(info.purpose || '장례조문');
+      document.querySelector('.header-title').textContent = title;
+      document.title = title;
+      renderInfo(infoItemsFrom(info));
+
+      // 차량 목록이 바뀐 뒤 아직 저장 전이면 새 목록으로 보여 줌
+      var cars = toCarsArray(data.cars);
+      if (data.fleetVer !== FLEET_VER) cars = toCarsArray(applyFleet(cars));
+      var total = cars.reduce(function(n, c) { return n + (c.count || 0); }, 0);
+      document.getElementById('totalBadge').textContent = '총 ' + total + '명';
+
+      var key = JSON.stringify(cars);
+      if (key === _lastCars) return;
+      _lastCars = key;
+      allCars = cars;
+      applyFilter();
     })
     .catch(function(err) {
       if (!allCars.length) {
         document.getElementById('carList').innerHTML =
-          '<div class="loading" style="color:#c0392b">연결 오류: ' + err.message + '</div>';
+          '<div class="loading" style="color:#c0392b">연결 오류: ' + escHtml(err.message) + '</div>';
       }
     });
 }
 
-// 최초 로드 + 주기적 갱신 (데이터만 백그라운드 업데이트)
+// 최초 로드 + 주기적 갱신
 loadData();
 setInterval(loadData, POLL_INTERVAL);
 
@@ -220,6 +221,7 @@ function toCarsArray(raw) {
     .map(function(c) {
       return {
         no:         String(c.no     || ''),
+        owner:      String(c.owner  || ''),
         type:       String(c.type   || ''),
         fuel:       String(c.fuel   || ''),
         plate:      String(c.plate  || ''),
@@ -245,47 +247,51 @@ function renderCards(list) {
   el.innerHTML = '';
   if (!list || !list.length) { nr.style.display = 'block'; return; }
   nr.style.display = 'none';
-  list.forEach(function(c) {
+  list.forEach(function(c, i) {
+    var key = plateKey(c.plate) || c.no;
+    var open = !!_openKeys[key];
     var card = document.createElement('div');
-    card.className = 'car-card';
+    card.className = 'car-card' + (_firstRender ? ' app-in' : '');
+    if (_firstRender) card.style.animationDelay = Math.min(i * 35, 400) + 'ms';
     var chips = c.passengers.length
-      ? c.passengers.map(function(p) { return '<span class="pchip">' + p + '</span>'; }).join('')
-      : '<span style="font-size:12.5px;color:#9c9990">미정</span>';
+      ? c.passengers.map(function(p) { return '<span class="pchip">' + escHtml(p) + '</span>'; }).join('')
+      : '<span style="font-size:13px;color:#9c9990">미정</span>';
     card.innerHTML =
-      '<div class="car-card-header" onclick="toggle(this)">' +
-        '<div class="car-badge ' + c.badge + '" title="' + c.type + '">' + carIconSvg(c.type) + '</div>' +
+      '<div class="car-card-header" data-key="' + escHtml(key) + '" onclick="toggle(this)">' +
+        '<div class="car-badge ' + c.badge + '" title="' + escHtml(c.type) + '">' + carIconSvg(c.type) + '</div>' +
         '<div class="car-info">' +
-          '<div class="car-name-row">' +
-            (c.no ? '<span class="car-no">' + c.no + '</span>' : '') +
-            '<span class="car-name">' + c.type + '</span>' +
-            '<span class="car-plate">' + c.plate + '</span>' +
-          '</div>' +
-          '<div class="car-dept">' + c.dept + '</div>' +
+          '<div class="car-line1"><span class="car-no">' + escHtml(c.no) + '</span><span class="car-type">' + escHtml(c.type) + '</span>' +
+            (c.owner ? '<span class="car-owner">' + escHtml(c.owner) + '</span>' : '') + '</div>' +
+          '<div class="car-line2"><span class="car-plate">' + escHtml(c.plate) + '</span>' + fuelChip(c.fuel) +
+            (c.dept ? '<span class="car-sub">' + escHtml(c.dept) + '</span>' : '') + '</div>' +
         '</div>' +
         '<div class="car-meta">' +
           '<span class="person-count">' + (c.count ? c.count + '명' : '예비') + '</span>' +
-          (c.driver ? '<span class="driver-name">' + c.driver + '</span>' : '') +
+          (c.driver ? '<span class="driver-name">' + escHtml(c.driver) + '</span>' : '') +
         '</div>' +
-        '<div class="chevron">&#8964;</div>' +
+        '<div class="chevron' + (open ? ' open' : '') + '">&#8964;</div>' +
       '</div>' +
-      '<div class="car-card-body">' +
-        '<div class="detail-row"><span class="detail-label">운전자</span><span class="detail-val">' + (c.driver || '미정') + '</span></div>' +
-        (c.fuel ? '<div class="detail-row"><span class="detail-label">유종</span><span class="detail-val">' + c.fuel + '</span></div>' : '') +
-        '<div class="detail-row"><span class="detail-label">부서</span><span class="detail-val">' + c.dept + '</span></div>' +
+      '<div class="car-card-body expand' + (open ? ' open' : '') + '"><div class="expand-inner"><div>' +
+        (c.owner ? '<div class="detail-row"><span class="detail-label">전용</span><span class="detail-val">' + escHtml(c.owner) + '</span></div>' : '') +
+        '<div class="detail-row"><span class="detail-label">운전자</span><span class="detail-val">' + (escHtml(c.driver) || '미정') + '</span></div>' +
+        (c.fuel ? '<div class="detail-row"><span class="detail-label">유종</span><span class="detail-val">' + escHtml(c.fuel) + '</span></div>' : '') +
+        '<div class="detail-row"><span class="detail-label">부서</span><span class="detail-val">' + (escHtml(c.dept) || '-') + '</span></div>' +
         '<div class="detail-row"><span class="detail-label">탑승인원</span><div class="passenger-chips">' + chips + '</div></div>' +
-      '</div>';
+      '</div></div></div>';
     el.appendChild(card);
   });
+  _firstRender = false;
 }
 
 function toggle(h) {
-  h.nextElementSibling.classList.toggle('open');
-  h.querySelector('.chevron').classList.toggle('open');
+  var open = h.nextElementSibling.classList.toggle('open');
+  h.querySelector('.chevron').classList.toggle('open', open);
+  if (open) _openKeys[h.dataset.key] = 1; else delete _openKeys[h.dataset.key];
 }
 
-// ── 차종 범례 ──
+// ── 차종 범례 (차종 순서대로 4칸씩 맞춤) ──
 document.getElementById('legend').innerHTML = CAR_TYPES.map(function(t) {
-  return '<div class="legend-item"><div class="car-badge ' + t.cls + '">' + carIconSvg(t.type, 14) + '</div>' + t.type + '</div>';
+  return '<div class="legend-item"><div class="car-badge ' + t.cls + '">' + carIconSvg(t.type, 14) + '</div>' + t.label + '</div>';
 }).join('');
 
 // ── 검색 ──────────────────────────────────────────
