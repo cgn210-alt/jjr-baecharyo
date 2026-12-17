@@ -143,7 +143,11 @@ function appConfirm(msg, okLabel, danger) {
     w.querySelector('.sheet-ok').textContent = okLabel || '확인';
     document.body.appendChild(w);
     requestAnimationFrame(function() { requestAnimationFrame(function() { w.classList.add('show'); }); });
-    function close(v) {
+    var bk = backOpen(function() { close(false, true); });
+    var done = false;
+    function close(v, fromBack) {
+      if (done) return; done = true;
+      if (!fromBack) backDone(bk);
       w.classList.remove('show');
       setTimeout(function() { w.remove(); }, 320);
       resolve(v);
@@ -153,6 +157,30 @@ function appConfirm(msg, okLabel, danger) {
     w.addEventListener('click', function(e) { if (e.target === w) close(false); });
   });
 }
+
+
+// ── 뒤로가기: 페이지를 떠나지 않고 직전 단계(창·펼친 카드·탭)부터 닫음 ──
+// backOpen(닫는 함수) → 표시. 화면에서 직접 닫았으면 backDone(표시).
+var _backStack = [], _backSilent = 0;
+function backOpen(fn) {
+  var e = { fn: fn, dead: false };
+  _backStack.push(e);
+  try { history.pushState({ appBack: _backStack.length }, ''); } catch (err) {}
+  return e;
+}
+function backDone(e) {
+  if (!e || e.dead) return;
+  e.dead = true;
+  if (_backStack[_backStack.length - 1] === e) { _backSilent++; history.back(); }
+}
+window.addEventListener('popstate', function() {
+  var e = _backStack.pop();
+  if (_backSilent) { _backSilent--; return; }
+  if (!e) return;
+  if (e.dead) { if (_backStack.length) history.back(); return; }
+  e.dead = true;
+  e.fn();
+});
 
 // ── 아래에서 올라오는 고르기 창 ──
 // options: [{ key, name, desc, icon(svg 문자열) }]. 고른 key를, 닫으면 null을 돌려줌
@@ -178,7 +206,11 @@ function appPick(title, options, current) {
     });
     document.body.appendChild(w);
     requestAnimationFrame(function() { requestAnimationFrame(function() { w.classList.add('show'); }); });
-    function close(v) {
+    var bk = backOpen(function() { close(null, true); });
+    var done = false;
+    function close(v, fromBack) {
+      if (done) return; done = true;
+      if (!fromBack) backDone(bk);
       w.classList.remove('show');
       setTimeout(function() { w.remove(); }, 320);
       resolve(v);

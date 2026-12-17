@@ -56,7 +56,7 @@
     .car-info{flex:1;min-width:0}
     .car-meta{display:flex;flex-direction:column;align-items:flex-end;gap:3px;flex-shrink:0}
     .person-count{font-size:13.5px;font-weight:600;white-space:nowrap}
-    .driver-chip{display:inline-flex;align-items:center;gap:3px;height:22px;padding:0 7px 0 5px;border-radius:7px;background:#1a1916;color:#fff;font-size:12px;font-weight:600;line-height:1;white-space:nowrap}
+    .driver-chip{display:inline-flex;align-items:center;gap:3px;height:22px;padding:0 7px 0 5px;border-radius:7px;background:#1e2a5e;color:#fff;font-size:12px;font-weight:600;line-height:1;white-space:nowrap}
     .driver-chip svg{flex-shrink:0;opacity:.85}
     .detail-val.driver{font-weight:700}
     .chevron{color:var(--text-muted);font-size:18px;line-height:1;transition:transform .3s var(--ease);flex-shrink:0}
@@ -293,10 +293,27 @@ function renderCards(list) {
   _firstRender = false;
 }
 
+var _cardBack = {};   // 펼친 카드별 뒤로가기 표시
 function toggle(h) {
+  var key = h.dataset.key;
   var open = h.nextElementSibling.classList.toggle('open');
   h.querySelector('.chevron').classList.toggle('open', open);
-  if (open) _openKeys[h.dataset.key] = 1; else delete _openKeys[h.dataset.key];
+  if (open) {
+    _openKeys[key] = 1;
+    _cardBack[key] = backOpen(function() { closeCard(key); });
+  } else {
+    delete _openKeys[key];
+    backDone(_cardBack[key]); delete _cardBack[key];
+  }
+}
+// 뒤로가기로 카드 접기 (10초마다 다시 그려도 같은 카드를 찾음)
+function closeCard(key) {
+  delete _openKeys[key]; delete _cardBack[key];
+  document.querySelectorAll('.car-card-header').forEach(function(h) {
+    if (h.dataset.key !== key) return;
+    h.nextElementSibling.classList.remove('open');
+    h.querySelector('.chevron').classList.remove('open');
+  });
 }
 
 // ── 차종 범례 (차종 순서대로 4칸씩 맞춤) ──

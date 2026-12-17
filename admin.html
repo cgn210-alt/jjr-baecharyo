@@ -539,13 +539,27 @@ function clearContents() {
   });
 }
 
+var _moreBack = {};
 function toggleMore(idx) {
   var open = document.getElementById('more-' + idx).classList.toggle('open');
   document.getElementById('mchv-' + idx).classList.toggle('open', open);
+  if (open) _moreBack[idx] = backOpen(function() { setOpen('more-' + idx, 'mchv-' + idx, false); delete _moreBack[idx]; });
+  else { backDone(_moreBack[idx]); delete _moreBack[idx]; }
+}
+function setOpen(bodyId, chvId, open) {
+  var b = document.getElementById(bodyId), c = document.getElementById(chvId);
+  if (b) b.classList.toggle('open', open);
+  if (c) c.classList.toggle('open', open);
 }
 
 // ── 탭 ──
-function showTab(name) {
+var _tabBack = null;
+function showTab(name, fromBack) {
+  // 차량 탭으로 가면 뒤로가기 한 번에 안내 탭으로 돌아옴
+  if (!fromBack) {
+    if (name === 'cars' && !_tabBack) _tabBack = backOpen(function() { _tabBack = null; showTab('info', true); });
+    else if (name === 'info' && _tabBack) { backDone(_tabBack); _tabBack = null; }
+  }
   ['info', 'cars'].forEach(function(n) {
     document.getElementById('tab-' + n).classList.toggle('on', n === name);
     document.getElementById('pane-' + n).classList.toggle('on', n === name);
@@ -606,11 +620,14 @@ function onDriverChange(idx) {
   syncCount(idx);
 }
 
+var _editorBack = {};
 function toggleEditor(idx) {
   var body = document.getElementById('body-' + idx);
   var chv  = document.getElementById('chv-'  + idx);
   var open = body.classList.toggle('open');
   chv.classList.toggle('open', open);
+  if (open) _editorBack[idx] = backOpen(function() { setOpen('body-' + idx, 'chv-' + idx, false); delete _editorBack[idx]; });
+  else { backDone(_editorBack[idx]); delete _editorBack[idx]; }
 }
 
 function esc(s) {
