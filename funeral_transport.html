@@ -17,13 +17,18 @@
     *{box-sizing:border-box;margin:0;padding:0}
     :root{--bg:#f5f4f1;--surface:#fff;--surface-sub:#f9f8f6;--border:#e4e2dc;--border-strong:#c8c5bc;--text-primary:#1a1916;--text-secondary:#5c5a55;--text-muted:#9c9990;--accent-bg:#eef3fb;--accent-text:#1a4f9c;--radius:10px;--font:'Noto Sans KR',sans-serif}
     body{font-family:var(--font);background:var(--bg);color:var(--text-primary);min-height:100vh;-webkit-font-smoothing:antialiased}
-    .header{background:var(--surface);border-bottom:1px solid var(--border);padding:20px 18px 16px;text-align:center;position:sticky;top:0;z-index:10}
-    .header-title{font-size:20px;font-weight:700;letter-spacing:-.5px;margin-bottom:10px}
-    .header-meta{font-size:12.5px;color:var(--text-secondary);line-height:2}
-    .header-meta span{display:block}
-    .addr{color:var(--text-muted);font-size:11.5px}
-    .map-link{display:none;margin:8px auto 0;width:fit-content;font-size:13px;font-weight:500;color:#fff;background:var(--accent-text);border-radius:20px;padding:6px 16px;text-decoration:none}
-    .total-badge{display:inline-block;margin-top:10px;background:var(--accent-bg);color:var(--accent-text);border-radius:20px;padding:4px 16px;font-size:13px;font-weight:500}
+    .header{background:var(--surface);border-bottom:1px solid var(--border);padding:14px 18px 12px;text-align:center;position:sticky;top:0;z-index:10}
+    .header-title{font-size:20px;font-weight:700;letter-spacing:-.5px;margin-bottom:6px}
+    .total-badge{display:inline-block;background:var(--accent-bg);color:var(--accent-text);border-radius:20px;padding:4px 16px;font-size:13px;font-weight:500}
+    .info{display:none;margin:12px 14px 2px;background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:4px 16px}
+    .info-row{display:flex;gap:12px;padding:11px 0;border-bottom:1px solid var(--border)}
+    .info-row:last-child{border-bottom:none}
+    .info-label{font-size:12px;font-weight:500;color:var(--text-muted);min-width:56px;flex-shrink:0;padding-top:2px}
+    .info-val{flex:1;min-width:0;font-size:14px;line-height:1.6;white-space:pre-line;word-break:keep-all;overflow-wrap:anywhere}
+    .info-val a.tel{color:var(--accent-text);font-weight:500;text-decoration:none;border-bottom:1px solid currentColor}
+    .info-map{display:block;width:100%;height:210px;border:0;border-radius:10px;margin-top:8px;background:var(--surface-sub)}
+    .info-btns{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+    .info-btn{display:inline-block;font-size:13px;font-weight:500;color:#fff;background:var(--accent-text);border-radius:20px;padding:6px 16px;text-decoration:none;white-space:nowrap}
     .legend{display:flex;gap:12px;flex-wrap:wrap;padding:9px 16px;background:var(--surface);border-bottom:1px solid var(--border);justify-content:center}
     .legend-item{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--text-secondary)}
     .legend-item .car-badge{width:22px;height:22px}
@@ -72,15 +77,10 @@
 
 <div class="header">
   <div class="header-title">차량배차</div>
-  <div class="header-meta">
-    <span id="metaFuneral"></span>
-    <span id="metaDate"></span>
-    <span id="metaPlace"></span>
-    <span class="addr" id="metaAddr"></span>
-  </div>
-  <a class="map-link" id="mapLink" target="_blank" rel="noopener">장례식장 위치·길찾기</a>
   <div class="total-badge" id="totalBadge">불러오는 중...</div>
 </div>
+
+<div class="info" id="infoBox"></div>
 
 <div class="legend" id="legend"></div>
 
@@ -146,23 +146,8 @@ function loadData() {
         var title = data.info.title || purposeTitle(purpose);
         document.querySelector('.header-title').textContent = title;
         document.title = title;
-        var isFuneral = (purpose === '장례조문');
-        var main = data.info.funeral || '';
-        document.getElementById('metaFuneral').textContent = main ? (isFuneral ? '장례 : ' : '') + main : '';
-        document.getElementById('mapLink').textContent = isFuneral ? '장례식장 위치·길찾기' : '위치·길찾기';
-        document.getElementById('metaDate').textContent    = data.info.date  || '';
-        document.getElementById('metaPlace').textContent   = data.info.place || '';
-        document.getElementById('metaAddr').textContent    = data.info.addr  || '';
         document.getElementById('totalBadge').textContent  = data.info.total || '';
-        var mapEl = document.getElementById('mapLink');
-        var mapUrl = String(data.info.mapUrl || '').trim();
-        if (/^https?:\/\//i.test(mapUrl)) {
-          mapEl.href = mapUrl;
-          mapEl.style.display = 'block';
-        } else {
-          mapEl.removeAttribute('href');
-          mapEl.style.display = 'none';
-        }
+        renderInfo(infoItemsFrom(data.info));
       }
       // 데이터만 업데이트 — 화면은 applyFilter가 관리
       var newCars = toCarsArray(data.cars);
@@ -186,6 +171,45 @@ function loadData() {
 // 최초 로드 + 주기적 갱신 (데이터만 백그라운드 업데이트)
 loadData();
 setInterval(loadData, POLL_INTERVAL);
+
+// ── 안내 항목 ────────────────────────────────────
+var _lastInfo = '';
+function escHtml(s) {
+  return String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+function isUrl(u) { return /^https?:\/\//i.test(String(u || '').trim()); }
+function linkPhones(html) {
+  return html.replace(/(0\d{1,2}[-. ]?\d{3,4}[-. ]?\d{4})/g, function(m) {
+    return '<a class="tel" href="tel:' + m.replace(/\D/g, '') + '">' + m + '</a>';
+  });
+}
+function renderInfo(items) {
+  var key = JSON.stringify(items);
+  if (key === _lastInfo) return; // 같으면 다시 그리지 않음(지도 깜빡임 방지)
+  _lastInfo = key;
+  var html = items.filter(function(it) { return String(it.value || '').trim(); }).map(function(it) {
+    var label = '<div class="info-label">' + escHtml(it.label) + '</div>';
+    var v = String(it.value).trim();
+    if (it.type === 'link') {
+      if (!isUrl(v)) return '';
+      return '<div class="info-row"><div class="info-val"><a class="info-btn" href="' + escHtml(v) + '" target="_blank" rel="noopener">' + escHtml(it.label || '링크 열기') + '</a></div></div>';
+    }
+    if (it.type === 'map') {
+      var q = encodeURIComponent(v);
+      var dir = isUrl(it.url) ? it.url.trim() : 'https://map.naver.com/p/search/' + q;
+      return '<div class="info-row">' + label + '<div class="info-val">' + escHtml(v) +
+        '<iframe class="info-map" loading="lazy" referrerpolicy="no-referrer-when-downgrade" src="https://maps.google.com/maps?q=' + q + '&z=16&hl=ko&output=embed" title="' + escHtml(v) + ' 지도"></iframe>' +
+        '<div class="info-btns"><a class="info-btn" href="' + escHtml(dir) + '" target="_blank" rel="noopener">길찾기</a></div>' +
+        '</div></div>';
+    }
+    var val = escHtml(v);
+    if (it.type === 'tel') val = linkPhones(val);
+    return '<div class="info-row">' + label + '<div class="info-val">' + val + '</div></div>';
+  }).join('');
+  var box = document.getElementById('infoBox');
+  box.innerHTML = html;
+  box.style.display = html ? 'block' : 'none';
+}
 
 // ── 정규화 ────────────────────────────────────────
 function toCarsArray(raw) {

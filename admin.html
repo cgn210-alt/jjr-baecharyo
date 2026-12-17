@@ -62,6 +62,16 @@
     .badge-avante  { background:#0e8a86; color:#fff; }
     .badge-reserve { background:#b0aca4; color:#fff; }
     .admin-car-no { font-size:11.5px; font-weight:700; color:var(--text-secondary); background:var(--bg); border-radius:5px; padding:1px 6px; margin-right:6px; }
+    .item-card { background:var(--surface-sub); border:1px solid var(--border); border-radius:10px; padding:10px; margin-bottom:8px; display:flex; flex-direction:column; gap:6px; }
+    .item-top { display:flex; gap:6px; align-items:center; }
+    .item-type { font-family:var(--font); font-size:13px; color:var(--text-primary); background:var(--surface); border:1px solid var(--border); border-radius:8px; padding:7px 6px; flex-shrink:0; }
+    .item-top .field-input { flex:1; min-width:0; background:var(--surface); font-weight:500; }
+    .item-btn { font-family:var(--font); font-size:13px; color:var(--text-secondary); background:var(--surface); border:1px solid var(--border); border-radius:8px; width:32px; height:34px; cursor:pointer; flex-shrink:0; }
+    .item-btn.del { color:#b42318; }
+    .item-btn:disabled { opacity:0.35; cursor:default; }
+    textarea.field-input { resize:vertical; min-height:40px; line-height:1.5; background:var(--surface); }
+    .item-card .item-url { background:var(--surface); }
+    .btn-add-item { width:100%; font-family:var(--font); font-size:13px; font-weight:500; color:var(--accent); background:var(--accent-bg); border:1px dashed var(--accent); border-radius:10px; padding:10px; cursor:pointer; margin-bottom:12px; }
     .purpose-row { display:flex; flex-wrap:wrap; gap:6px; }
     .purpose-btn { font-family:var(--font); font-size:13px; color:var(--text-secondary); background:var(--surface-sub); border:1px solid var(--border); border-radius:18px; padding:6px 14px; cursor:pointer; }
     .purpose-btn.on { color:#fff; background:var(--accent); border-color:var(--accent); font-weight:500; }
@@ -129,11 +139,11 @@
       <div class="section-title">기본 정보</div>
       <div class="field-row"><div class="field-label">목적</div><div class="purpose-row" id="purposeRow"></div></div>
       <div class="field-row"><div class="field-label">제목 (목적을 고르면 자동으로 바뀌며, 직접 고칠 수 있음)</div><input class="field-input" id="info-title" placeholder="차량배차" /></div>
-      <div class="field-row"><div class="field-label" id="label-funeral">장례 정보</div><input class="field-input" id="info-funeral" /></div>
-      <div class="field-row"><div class="field-label">일시</div><input class="field-input" id="info-date" /></div>
-      <div class="field-row"><div class="field-label">장소</div><input class="field-input" id="info-place" /></div>
-      <div class="field-row"><div class="field-label">주소</div><input class="field-input" id="info-addr" /></div>
-      <div class="field-row"><div class="field-label">위치 경로 링크 (네이버·카카오 지도 등)</div><input class="field-input" id="info-mapUrl" type="url" placeholder="https://naver.me/..." /></div>
+      <div class="field-row"><div class="field-label">안내 항목 (배차 화면 위쪽에 차례대로 나옴, 내용이 빈 항목은 안 보임)</div>
+        <div id="itemEditor"></div>
+        <button type="button" class="btn-add-item" onclick="addItem()">+ 항목 추가</button>
+        <div class="tag-hint">종류: 글 · 지도(주소를 쓰면 지도가 나오고, 길찾기 링크는 선택) · 연락처(전화번호를 누르면 전화) · 링크(버튼)</div>
+      </div>
       <div class="field-row"><div class="field-label">총 인원</div><input class="field-input" id="info-total" readonly style="background:#f0efec;color:var(--text-muted);" /></div>
     </div>
     <div class="car-section">
@@ -208,11 +218,8 @@ function initDB() {
         if (data.info.updatedAt) cgnUpdated(data.info.updatedAt);
         setPurpose(data.info.purpose || '장례조문', false);
         document.getElementById('info-title').value = data.info.title || purposeTitle(_purpose);
-        document.getElementById('info-funeral').value = data.info.funeral || '';
-        document.getElementById('info-date').value    = data.info.date    || '';
-        document.getElementById('info-place').value   = data.info.place   || '';
-        document.getElementById('info-addr').value    = data.info.addr    || '';
-        document.getElementById('info-mapUrl').value  = data.info.mapUrl  || '';
+        _items = infoItemsFrom(data.info);
+        renderItems();
       }
       if (data && data.cars) {
         _cars = normalizeCars(data.cars);
@@ -283,10 +290,57 @@ function applyFleet(oldCars) {
 function defaultCars() { return applyFleet([]); }
 
 function setDefaultInfo() {
-  document.getElementById('info-funeral').value = '정지훈 팀장 부친상 (故 정제민(남))';
-  document.getElementById('info-date').value    = '2026년 7월 13일(월) 오전 11:30 출발';
-  document.getElementById('info-place').value   = '원자력병원장례식장 2호실';
-  document.getElementById('info-addr').value    = '서울시 노원구 노원로 75';
+  _items = defaultInfoItems();
+  renderItems();
+}
+
+// ── 안내 항목 편집 ───────────────────────────
+var _items = [];
+var ITEM_HINT = { text:'내용', map:'주소 (지도에 표시됨)', tel:'예: 총무 홍길동 010-0000-0000 (여러 줄 가능)', link:'https://...' };
+
+function renderItems() {
+  var box = document.getElementById('itemEditor');
+  box.innerHTML = '';
+  _items.forEach(function(it, i) {
+    var d = document.createElement('div');
+    d.className = 'item-card';
+    d.innerHTML =
+      '<div class="item-top">' +
+        '<select class="item-type" onchange="setItem(' + i + ',\'type\',this.value);renderItems()">' +
+          ITEM_TYPES.map(function(t) { return '<option value="' + t.key + '"' + (t.key === it.type ? ' selected' : '') + '>' + t.name + '</option>'; }).join('') +
+        '</select>' +
+        '<input class="field-input" placeholder="' + (it.type === 'link' ? '버튼 글씨' : '항목 이름') + '" value="' + esc(it.label) + '" oninput="setItem(' + i + ',\'label\',this.value)" />' +
+        '<button type="button" class="item-btn" title="위로" onclick="moveItem(' + i + ',-1)"' + (i === 0 ? ' disabled' : '') + '>↑</button>' +
+        '<button type="button" class="item-btn" title="아래로" onclick="moveItem(' + i + ',1)"' + (i === _items.length - 1 ? ' disabled' : '') + '>↓</button>' +
+        '<button type="button" class="item-btn del" title="삭제" onclick="removeItem(' + i + ')">×</button>' +
+      '</div>' +
+      (it.type === 'link'
+        ? '<input class="field-input" type="url" placeholder="' + ITEM_HINT.link + '" value="' + esc(it.value) + '" oninput="setItem(' + i + ',\'value\',this.value)" />'
+        : '<textarea class="field-input" rows="' + Math.max(1, it.value.split('\n').length) + '" placeholder="' + ITEM_HINT[it.type] + '" oninput="setItem(' + i + ',\'value\',this.value)">' + esc(it.value) + '</textarea>') +
+      (it.type === 'map'
+        ? '<input class="field-input item-url" type="url" placeholder="길찾기 링크 (선택, 네이버·카카오 지도 등)" value="' + esc(it.url) + '" oninput="setItem(' + i + ',\'url\',this.value)" />'
+        : '');
+    box.appendChild(d);
+  });
+}
+function setItem(i, key, v) { _items[i][key] = v; }
+function addItem() {
+  _items.push({ type:'text', label:'', value:'', url:'' });
+  renderItems();
+  var inputs = document.querySelectorAll('#itemEditor .item-top .field-input');
+  inputs[inputs.length - 1].focus();
+}
+function removeItem(i) {
+  var it = _items[i];
+  if ((it.label || it.value) && !confirm('"' + (it.label || '이 항목') + '" 항목을 지울까요? (저장해야 반영됩니다)')) return;
+  _items.splice(i, 1);
+  renderItems();
+}
+function moveItem(i, d) {
+  var j = i + d;
+  if (j < 0 || j >= _items.length) return;
+  var t = _items[i]; _items[i] = _items[j]; _items[j] = t;
+  renderItems();
 }
 
 // ── 목적 (제목) ─────────────────────────────
@@ -296,7 +350,6 @@ function setPurpose(p, updateTitle) {
   document.getElementById('purposeRow').innerHTML = PURPOSES.map(function(x) {
     return '<button type="button" class="purpose-btn' + (x === p ? ' on' : '') + '" onclick="setPurpose(\'' + x + '\', true)">' + x + '</button>';
   }).join('');
-  document.getElementById('label-funeral').textContent = (p === '장례조문') ? '장례 정보' : '내용';
   if (updateTitle) {
     var t = document.getElementById('info-title');
     t.value = purposeTitle(p);
@@ -486,17 +539,20 @@ function collectData() {
 
 function saveToFirebase() {
   if (!_dbRef) { showToast('Firebase 연결 중입니다. 잠시 후 다시 시도하세요.'); return; }
-  var mapUrl = document.getElementById('info-mapUrl').value.trim();
-  if (mapUrl && !/^https?:\/\//i.test(mapUrl)) { showToast('위치 링크는 http:// 또는 https:// 로 시작해야 합니다'); return; }
+  var items = _items.map(function(it) {
+    var o = { type: it.type, label: it.label.trim(), value: it.value.trim() };
+    if (it.type === 'map') o.url = (it.url || '').trim();
+    return o;
+  });
+  for (var i = 0; i < items.length; i++) {
+    var u = items[i].type === 'link' ? items[i].value : (items[i].url || '');
+    if (u && !/^https?:\/\//i.test(u)) { showToast('"' + (items[i].label || '링크') + '" 주소는 http:// 또는 https:// 로 시작해야 합니다'); return; }
+  }
   var data = {
     info: {
       purpose: _purpose,
       title:   document.getElementById('info-title').value.trim() || purposeTitle(_purpose),
-      funeral: document.getElementById('info-funeral').value,
-      date:    document.getElementById('info-date').value,
-      place:   document.getElementById('info-place').value,
-      addr:    document.getElementById('info-addr').value,
-      mapUrl:  mapUrl,
+      items:   items,
       total:   document.getElementById('info-total').value,
     },
     cars: collectData(),

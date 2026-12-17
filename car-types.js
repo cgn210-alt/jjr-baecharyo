@@ -33,3 +33,44 @@ function carIconSvg(type, size) {
 // 배차 목적 → 기본 제목
 var PURPOSES = ['장례조문', '방문', '워크숍', '회식', '기타'];
 function purposeTitle(p) { return (p && p !== '기타') ? p + ' 차량배차' : '차량배차'; }
+
+// ── 안내 항목 ─────────────────────────────────
+// 항목 종류: text(글), map(지도·주소), tel(연락처), link(링크 버튼)
+var ITEM_TYPES = [
+  { key:'text', name:'글' },
+  { key:'map',  name:'지도' },
+  { key:'tel',  name:'연락처' },
+  { key:'link', name:'링크' }
+];
+
+// 처음 쓰는 안내 틀
+function defaultInfoItems() {
+  return [
+    { type:'text', label:'목적',     value:'' },
+    { type:'text', label:'일시',     value:'' },
+    { type:'text', label:'장소',     value:'' },
+    { type:'map',  label:'주소',     value:'', url:'' },
+    { type:'tel',  label:'연락처',   value:'' },
+    { type:'text', label:'대중교통', value:'' }
+  ];
+}
+
+// 저장된 안내 항목. 예전 저장본(funeral·date·place·addr·mapUrl)은 항목으로 바꿔 읽음
+function infoItemsFrom(info) {
+  info = info || {};
+  if (info.items) {
+    var arr = Array.isArray(info.items) ? info.items : Object.values(info.items);
+    return arr.filter(function(it) { return it && typeof it === 'object'; }).map(function(it) {
+      return { type: it.type || 'text', label: String(it.label || ''), value: String(it.value || ''), url: String(it.url || '') };
+    });
+  }
+  var funeral = (info.purpose || '장례조문') === '장례조문';
+  return [
+    { type:'text', label: funeral ? '장례' : '목적', value: info.funeral || '' },
+    { type:'text', label:'일시', value: info.date  || '' },
+    { type:'text', label:'장소', value: info.place || '' },
+    { type:'map',  label:'주소', value: info.addr  || '', url: info.mapUrl || '' },
+    { type:'tel',  label:'연락처',   value:'' },
+    { type:'text', label:'대중교통', value:'' }
+  ];
+}
