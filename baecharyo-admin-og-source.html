@@ -19,8 +19,9 @@
   .pill {
     position:absolute; top:64px; left:68px;
     font-size:18px; font-weight:700; letter-spacing:0.18em;
-    color:#262f40; background:#fff; padding:8px 20px; border-radius:30px;
+    color:#262f40; background:#fff; padding:9px 20px; border-radius:30px; display:flex; align-items:center; gap:12px;
   }
+  .pill-logo { height:20px; width:auto; display:block; }
   .title { position:absolute; top:118px; left:64px; font-size:96px; font-weight:900; line-height:1.12; color:#fff; text-shadow:0 3px 14px rgba(0,0,0,0.18); }
   .title em { font-style:normal; color:#ffb84d; }
   .subtitle { position:absolute; top:348px; left:68px; font-size:26px; font-weight:700; color:#d9dee8; line-height:1.65; }
@@ -37,7 +38,7 @@
 <body>
 
 <div class="frame"></div>
-<div class="pill">CGN 차량 안내 · 관리자</div>
+<div class="pill"><img class="pill-logo" src="cgn-logo.png" alt="CGN" />차량 안내 · 관리자</div>
 <div class="title">차량배차<br><em>관리자</em></div>
 <div class="subtitle">운전자 · 탑승 인원 · 안내 내용 입력</div>
 <div class="chips">
