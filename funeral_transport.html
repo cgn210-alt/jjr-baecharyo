@@ -28,7 +28,7 @@
     .info{display:none;margin:12px 14px 2px;background:var(--surface);border:1px solid var(--border);border-radius:18px;box-shadow:var(--shadow);padding:4px 16px}
     .info-row{display:flex;gap:10px;padding:12px 0;border-bottom:1px solid var(--border)}
     .info-row:last-child{border-bottom:none}
-    .info-label{font-size:13px;font-weight:600;color:var(--text-muted);width:48px;flex-shrink:0;line-height:1.55;letter-spacing:-0.03em;white-space:nowrap}
+    .info-label{font-size:13px;font-weight:600;color:var(--text-muted);min-width:48px;max-width:84px;flex-shrink:0;line-height:1.55;letter-spacing:-0.03em;word-break:keep-all}
     .info-val{flex:1;min-width:0;font-size:14.5px;line-height:1.55;letter-spacing:-0.045em;white-space:pre-line}
     .info-val a.tel{color:var(--accent-text);font-weight:600;text-decoration:none;border-bottom:1px solid currentColor;white-space:nowrap}
     .info-map-row{display:block;padding:12px 0 14px;border-bottom:1px solid var(--border)}
@@ -185,6 +185,51 @@ function escHtml(s) {
   return String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
 }
 function isUrl(u) { return /^https?:\/\//i.test(String(u || '').trim()); }
+
+// ── 길찾기 링크를 읽어 화면 지도에 그 도착지를 보여 줌 (구글 지도는 국내 경로선을 그리지 못함) ──
+// 네이버 길찾기 주소의 좌표는 62진수(0-9a-zA-Z) 값에서 20억을 빼고 1천만으로 나눈 위도·경도
+var B62 = '0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ';
+function naverCoord(s) {
+  var n = 0;
+  for (var i = 0; i < s.length; i++) { var k = B62.indexOf(s[i]); if (k < 0) return null; n = n * 62 + k; }
+  return (n - 2e9) / 1e7;
+}
+function naverPoint(seg) {
+  if (!seg || seg === '-') return null;
+  var p;
+  try { p = decodeURIComponent(seg).split(','); } catch (e) { return null; }
+  if (p.length < 2) return null;
+  var lng = naverCoord(p[0]), lat = naverCoord(p[1]);
+  if (lng == null || lat == null || lat < 30 || lat > 45 || lng < 120 || lng > 135) return null;
+  return { ll: lat.toFixed(7) + ',' + lng.toFixed(7), name: (p[2] || '').trim() };
+}
+function routeFromLink(u) {
+  var url;
+  try { url = new URL(u); } catch (e) { return null; }
+  var parts = url.pathname.split('/').filter(Boolean);
+  if (/(^|\.)naver\.com$/.test(url.hostname)) {
+    var i = parts.indexOf('directions');
+    if (i >= 0) return { to: naverPoint(parts[i + 2]) };
+  }
+  if (/(^|\.)google\.[a-z.]+$/.test(url.hostname)) {
+    var j = parts.indexOf('dir'), pts = [];
+    if (j >= 0) {
+      for (var k = j + 1; k < parts.length; k++) {
+        if (/^(data=|@)/.test(parts[k])) break;
+        try { pts.push(decodeURIComponent(parts[k].replace(/\+/g, ' '))); } catch (e) {}
+      }
+      if (pts.length) return { to: { ll: '', name: pts[pts.length - 1] } };
+    }
+  }
+  return null;
+}
+function mapEmbedSrc(addr, link) {
+  var base = 'https://maps.google.com/maps?hl=ko&output=embed';
+  var r = isUrl(link) ? routeFromLink(String(link).trim()) : null;
+  var t = r && r.to;
+  if (t && (t.name || t.ll)) return base + '&q=' + encodeURIComponent(t.name || t.ll) + (t.ll ? '&ll=' + t.ll : '') + '&z=16';
+  return base + '&q=' + encodeURIComponent(addr) + '&z=16';
+}
 function linkPhones(html) {
   return html.replace(/(0\d{1,2}[-. ]?\d{3,4}[-. ]?\d{4})/g, function(m) {
     return '<a class="tel" href="tel:' + m.replace(/\D/g, '') + '">' + m + '</a>';
@@ -205,7 +250,7 @@ function renderInfo(items) {
       var q = encodeURIComponent(v);
       var dir = isUrl(it.url) ? it.url.trim() : 'https://map.naver.com/p/search/' + q;
       return '<div class="info-map-row"><div class="info-row">' + label + '<div class="info-val">' + escHtml(v) + '</div></div>' +
-        '<iframe class="info-map" loading="lazy" referrerpolicy="no-referrer-when-downgrade" src="https://maps.google.com/maps?q=' + q + '&z=16&hl=ko&output=embed" title="' + escHtml(v) + ' 지도"></iframe>' +
+        '<iframe class="info-map" loading="lazy" referrerpolicy="no-referrer-when-downgrade" src="' + escHtml(mapEmbedSrc(v, it.url)) + '" title="' + escHtml(v) + ' 지도"></iframe>' +
         '<a class="info-btn wide" href="' + escHtml(dir) + '" target="_blank" rel="noopener">' +
           '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l18-8-8 18-2-8-8-2z"/></svg>길찾기</a>' +
         '</div>';
