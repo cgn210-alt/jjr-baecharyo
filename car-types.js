@@ -42,15 +42,15 @@ function carIconSvg(type, size) {
 
 // ── 회사 차량 목록 ───────────────────────────
 // 번호 · 전용 표기 · 차종 · 유종 · 차량 번호. 바꾸면 FLEET_VER를 올림(저장된 배차는 차량 번호 끝 4자리로 이어받음)
-var FLEET_VER = 3;
+var FLEET_VER = 4;
 var FLEET = [
   { no:'1호',  owner:'대표',           type:'소나타',      fuel:'휘발유', plate:'177하 5311' },
   { no:'2호',  owner:'경영본부장',     type:'K3',          fuel:'휘발유', plate:'177호 2457' },
   { no:'3호',  owner:'퐁당제작본부장', type:'K3',          fuel:'휘발유', plate:'177허 1440' },
   { no:'4호',  owner:'홍보단장',       type:'아반떼',      fuel:'휘발유', plate:'181호 1476' },
   { no:'5호',  owner:'', type:'셀토스',      fuel:'휘발유', plate:'177호 2459' },
-  { no:'6호',  owner:'', type:'셀토스',      fuel:'경유',   plate:'177호 2460' },
-  { no:'7호',  owner:'', type:'셀토스',      fuel:'경유',   plate:'177호 2461' },
+  { no:'6호',  owner:'', type:'셀토스',      fuel:'휘발유', plate:'177호 2460' },
+  { no:'7호',  owner:'', type:'셀토스',      fuel:'휘발유', plate:'177호 2461' },
   { no:'8호',  owner:'', type:'스타리아',    fuel:'경유',   plate:'177호 2526' },
   { no:'9호',  owner:'', type:'스타리아',    fuel:'경유',   plate:'177호 2527' },
   { no:'10호', owner:'', type:'스타리아',    fuel:'경유',   plate:'177호 2528' },

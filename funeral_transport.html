@@ -34,13 +34,10 @@
     .info-map-row{display:block;padding:12px 0 14px;border-bottom:1px solid var(--border)}
     .info-map-row:last-child{border-bottom:none}
     .info-map-row .info-row{padding:0 0 10px;border-bottom:none}
-    .info-map-wrap{position:relative;margin:0 -16px;height:240px;overflow:hidden;background:var(--surface-sub)}
-    .info-map{display:block;width:100%;height:100%;border:0}
-    .map-cover{position:absolute;inset:0;z-index:1}
-    .map-open{position:absolute;top:8px;left:8px;z-index:2;display:inline-flex;align-items:center;gap:6px;height:38px;padding:0 12px 0 8px;border-radius:10px;background:#fff;color:#1a1916;font-size:13.5px;font-weight:700;text-decoration:none;box-shadow:0 2px 10px rgba(0,0,0,.18);white-space:nowrap}
-    .map-open .nv{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:6px;background:#03c75a;color:#fff;font-size:13px;font-weight:900;line-height:1}
-    .info-map-row:first-child .info-map{margin-top:0}
-    .info-btn.wide{display:flex;width:100%;height:44px;margin-top:12px;gap:6px;font-size:15px}
+    .map-btns{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+    .info-btn.wide{display:flex;width:100%;height:44px;gap:6px;font-size:14.5px}
+    .info-btn.naver{color:#1a1916;background:#fff;border:1px solid var(--border);box-shadow:0 1px 3px rgba(0,0,0,.05)}
+    .info-btn .nv{display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;border-radius:5px;background:#03c75a;color:#fff;font-size:12px;font-weight:900;line-height:1}
     .info-btn{display:inline-flex;align-items:center;justify-content:center;height:38px;font-size:14px;font-weight:600;line-height:1;color:#fff;background:var(--accent-text);border-radius:12px;padding:0 18px;text-decoration:none;white-space:nowrap}
 
     .legend{display:grid;grid-template-columns:repeat(4,1fr);gap:8px 4px;margin:12px 14px 0;padding:12px 14px;background:var(--surface);border:1px solid var(--border);border-radius:18px;box-shadow:var(--shadow)}
@@ -190,7 +187,7 @@ function escHtml(s) {
 }
 function isUrl(u) { return /^https?:\/\//i.test(String(u || '').trim()); }
 
-// ── 길찾기 링크를 읽어 화면 지도에 그 도착지를 보여 줌 (구글 지도는 국내 경로선을 그리지 못함) ──
+// ── 길찾기 링크에서 도착지 이름을 읽어 네이버 지도 열기에 씀 ──
 // 네이버 길찾기 주소의 좌표는 62진수(0-9a-zA-Z) 값에서 20억을 빼고 1천만으로 나눈 위도·경도
 var B62 = '0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ';
 function naverCoord(s) {
@@ -235,13 +232,6 @@ function naverOpenUrl(addr, link) {
   var name = (r && r.to && r.to.name) || addr;
   return 'https://map.naver.com/p/search/' + encodeURIComponent(name);
 }
-function mapEmbedSrc(addr, link) {
-  var base = 'https://maps.google.com/maps?hl=ko&output=embed';
-  var r = isUrl(link) ? routeFromLink(String(link).trim()) : null;
-  var t = r && r.to;
-  if (t && (t.name || t.ll)) return base + '&q=' + encodeURIComponent(t.name || t.ll) + (t.ll ? '&ll=' + t.ll : '') + '&z=16';
-  return base + '&q=' + encodeURIComponent(addr) + '&z=16';
-}
 function linkPhones(html) {
   return html.replace(/(0\d{1,2}[-. ]?\d{3,4}[-. ]?\d{4})/g, function(m) {
     return '<a class="tel" href="tel:' + m.replace(/\D/g, '') + '">' + m + '</a>';
@@ -262,15 +252,11 @@ function renderInfo(items) {
       var q = encodeURIComponent(v);
       var dir = isUrl(it.url) ? it.url.trim() : 'https://map.naver.com/p/search/' + q;
       return '<div class="info-map-row"><div class="info-row">' + label + '<div class="info-val">' + escHtml(v) + '</div></div>' +
-        '<div class="info-map-wrap">' +
-          '<iframe class="info-map" loading="lazy" referrerpolicy="no-referrer-when-downgrade" src="' + escHtml(mapEmbedSrc(v, it.url)) + '" title="' + escHtml(v) + ' 지도" tabindex="-1"></iframe>' +
-          '<a class="map-cover" href="' + escHtml(naverOpenUrl(v, it.url)) + '" target="_blank" rel="noopener" aria-label="네이버 지도에서 열기"></a>' +
-          '<a class="map-open" href="' + escHtml(naverOpenUrl(v, it.url)) + '" target="_blank" rel="noopener"><span class="nv">N</span>네이버 지도에서 열기' +
-            '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg></a>' +
-        '</div>' +
+        '<div class="map-btns">' +
+          '<a class="info-btn wide naver" href="' + escHtml(naverOpenUrl(v, it.url)) + '" target="_blank" rel="noopener"><span class="nv">N</span>네이버 지도에서 열기</a>' +
         '<a class="info-btn wide" href="' + escHtml(dir) + '" target="_blank" rel="noopener">' +
           '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l18-8-8 18-2-8-8-2z"/></svg>길찾기</a>' +
-        '</div>';
+        '</div></div>';
     }
     var val = escHtml(v);
     if (it.type === 'tel') val = linkPhones(val);
