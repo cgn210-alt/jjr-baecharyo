@@ -98,6 +98,9 @@
     .admin-car-info { flex:1; min-width:0; }
     .car-count { flex-shrink:0; font-size:13.5px; font-weight:700; white-space:nowrap; }
     .car-count.zero { color:var(--text-muted); font-weight:500; }
+    .hide-btn { width:32px; height:32px; margin:0 -4px; border:none; background:transparent; }
+    .admin-car-card.is-hidden { background:var(--surface-sub); box-shadow:none; border-style:dashed; }
+    .admin-car-card.is-hidden .car-badge, .admin-car-card.is-hidden .admin-car-info { opacity:.4; }
     .chevron { font-size:16px; color:var(--text-muted); transition:transform .3s var(--ease); flex-shrink:0; }
     .chevron.open { transform:rotate(180deg); }
     .admin-car-body > .expand-inner > div { padding:14px; border-top:1px solid var(--border); background:var(--surface-sub); }
@@ -301,6 +304,7 @@ function normalizeCars(raw) {
       count:      c.count      || 0,
       badge:      typeToBadge(c.type),
       passengers: p,
+      hidden:     c.hidden === true,
     };
   });
 }
@@ -414,7 +418,7 @@ function renderCarEditors() {
   list.innerHTML = '';
   _cars.forEach(function(c, idx) {
     var div = document.createElement('div');
-    div.className = 'admin-car-card';
+    div.className = 'admin-car-card' + (c.hidden ? ' is-hidden' : '');
     div.id = 'car-card-' + idx;
     list.appendChild(div);
     renderOneEditor(idx);
@@ -433,6 +437,7 @@ function renderOneEditor(idx) {
         '<div class="car-line2"><span class="car-plate" id="hdr-plate-' + idx + '">' + esc(c.plate) + '</span>' + fuelChip(c.fuel, 'hdr-fuel-' + idx) + '<span class="car-sub" id="hdr-dept-' + idx + '">' + esc(c.dept) + '</span></div>' +
       '</div>' +
       '<span class="car-count' + (c.count ? '' : ' zero') + '" id="hcnt-' + idx + '">' + (c.count ? c.count + '명' : '예비') + '</span>' +
+      '<button type="button" class="icon-btn hide-btn" id="hide-' + idx + '" title="' + hideTitle(c) + '" aria-label="' + hideTitle(c) + '" onclick="event.stopPropagation();toggleHidden(' + idx + ')">' + eyeSvg(c.hidden) + '</button>' +
       '<div class="chevron" id="chv-' + idx + '">&#8964;</div>' +
     '</div>' +
     '<div class="admin-car-body expand" id="body-' + idx + '"><div class="expand-inner"><div>' +
@@ -466,6 +471,29 @@ function renderOneEditor(idx) {
     '</div></div></div>';
 
   buildTagEditor(idx);
+}
+
+// ── 차량 숨기기: 숨긴 차량은 배차 화면에 안 나오고 인원 합계에서도 빠짐. 관리자 목록에는 흐리게 남음 ──
+function eyeSvg(hidden) {
+  return '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>' +
+    (hidden ? '<path d="M4 4l16 16"/>' : '') + '</svg>';
+}
+function hideTitle(c) { return c.hidden ? '배차 화면에 다시 보이기' : '배차 화면에서 숨기기'; }
+function toggleHidden(idx) {
+  var c = _cars[idx];
+  function go() {
+    c.hidden = !c.hidden;
+    document.getElementById('car-card-' + idx).classList.toggle('is-hidden', c.hidden);
+    var b = document.getElementById('hide-' + idx);
+    b.innerHTML = eyeSvg(c.hidden);
+    b.title = hideTitle(c);
+    b.setAttribute('aria-label', hideTitle(c));
+    recalcTotal();
+    showToast(c.no + (c.hidden ? ' 숨김' : ' 보이기') + ' · 저장하면 반영됩니다');
+  }
+  var n = parseInt(document.getElementById('count-' + idx).value) || 0;
+  if (c.hidden || !n) return go();
+  appConfirm(c.no + '에 ' + n + '명이 배차되어 있습니다.\n숨기면 배차 화면과 총 인원에서 빠집니다.', '숨기기').then(function(ok) { if (ok) go(); });
 }
 
 function buildTagEditor(idx) {
@@ -568,8 +596,9 @@ function showTab(name, fromBack) {
 }
 
 function recalcTotal() {
-  var total = 0;
+  var total = 0, hidden = 0;
   _cars.forEach(function(c, idx) {
+    if (c.hidden) { hidden++; return; }
     var el = document.getElementById('count-' + idx);
     total += el ? (parseInt(el.value) || 0) : (c.count || 0);
   });
@@ -578,13 +607,13 @@ function recalcTotal() {
   _cars.forEach(function(c, idx) {
     var el = document.getElementById('count-' + idx);
     var n = el ? (parseInt(el.value) || 0) : (c.count || 0);
-    if (n) used++;
+    if (n && !c.hidden) used++;
     var h = document.getElementById('hcnt-' + idx);
-    if (h) { h.textContent = n ? n + '명' : '예비'; h.classList.toggle('zero', !n); }
+    if (h) { h.textContent = c.hidden ? '숨김' : (n ? n + '명' : '예비'); h.classList.toggle('zero', c.hidden || !n); }
   });
   document.getElementById('sumPeople').textContent = total + '명';
   document.getElementById('sumCars').textContent = used + '대';
-  document.getElementById('sumAll').textContent = _cars.length + '대';
+  document.getElementById('sumAll').textContent = _cars.length + '대' + (hidden ? ' (숨김 ' + hidden + ')' : '');
   document.getElementById('tabCount').textContent = total + '명';
 }
 
@@ -651,6 +680,7 @@ function collectData() {
     };
     // Firebase는 빈 배열 저장 불가 — 이름 있을 때만 저장
     if (p.length > 0) obj.passengers = p;
+    if (c.hidden) obj.hidden = true;
     return obj;
   });
 }

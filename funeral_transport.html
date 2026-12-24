@@ -159,6 +159,8 @@ function loadData() {
       // 차량 목록이 바뀐 뒤 아직 저장 전이면 새 목록으로 보여 줌
       var cars = toCarsArray(data.cars);
       if (data.fleetVer !== FLEET_VER) cars = toCarsArray(applyFleet(cars));
+      // 관리자가 숨긴 차량은 목록·검색·총 인원·차종 범례에서 뺌
+      cars = cars.filter(function(c) { return !c.hidden; });
       var total = cars.reduce(function(n, c) { return n + (c.count || 0); }, 0);
       document.getElementById('totalBadge').textContent = '총 ' + total + '명';
 
@@ -166,6 +168,7 @@ function loadData() {
       if (key === _lastCars) return;
       _lastCars = key;
       allCars = cars;
+      renderLegend(cars);
       applyFilter();
     })
     .catch(function(err) {
@@ -284,7 +287,8 @@ function toCarsArray(raw) {
         driver:     String(c.driver || ''),
         count:      parseInt(c.count) || 0,
         badge:      typeToBadge(c.type),
-        passengers: toArr(c.passengers)
+        passengers: toArr(c.passengers),
+        hidden:     c.hidden === true
       };
     });
 }
@@ -365,9 +369,13 @@ function closeCard(key) {
 }
 
 // ── 차종 범례 (차종 순서대로 4칸씩 맞춤) ──
-document.getElementById('legend').innerHTML = CAR_TYPES.map(function(t) {
-  return '<div class="legend-item"><div class="car-badge ' + t.cls + '">' + carIconSvg(t.type, 14) + '</div>' + t.label + '</div>';
-}).join('');
+function renderLegend(cars) {
+  document.getElementById('legend').innerHTML = CAR_TYPES.filter(function(t) {
+    return cars.some(function(c) { return carTypeInfo(c.type) === t; });
+  }).map(function(t) {
+    return '<div class="legend-item"><div class="car-badge ' + t.cls + '">' + carIconSvg(t.type, 14) + '</div>' + t.label + '</div>';
+  }).join('');
+}
 
 // ── 검색 ──────────────────────────────────────────
 document.getElementById('searchInput').addEventListener('input', applyFilter);

@@ -67,7 +67,7 @@ function applyFleet(oldCars) {
     var o = (oldCars || []).filter(function(c) { return plateKey(c.plate) === plateKey(v.plate); })[0] || {};
     return {
       no: v.no, owner: v.owner, type: v.type, fuel: v.fuel, plate: v.plate, badge: typeToBadge(v.type),
-      dept: o.dept || '', driver: o.driver || '', count: o.count || 0, passengers: o.passengers || []
+      dept: o.dept || '', driver: o.driver || '', count: o.count || 0, passengers: o.passengers || [], hidden: !!o.hidden
     };
   });
 }
