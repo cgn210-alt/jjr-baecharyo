@@ -6,7 +6,7 @@ var CAR_ICONS = {
   van:   '<path d="M2.5 16V7.5a1.5 1.5 0 0 1 1.5-1.5h11l6.5 5.5V16"/><path d="M2.5 16h19"/><path d="M15 6v5.5h6.5M9 6v5.5M2.5 11.5H15"/><circle cx="7" cy="16.5" r="1.7"/><circle cx="17" cy="16.5" r="1.7"/>'
 };
 
-// 차종 → 색, 아이콘 (목록 순서 = 범례 순서). 차종 이름 앞부분이 같으면 같은 차종으로 봄(예: 스타렉스 밴 → 스타렉스)
+// 차종 → 색, 아이콘. 차종 이름 앞부분이 같으면 같은 차종으로 봄(예: 스타렉스 밴 → 스타렉스)
 var CAR_TYPES = [
   { type:'소나타',   label:'소나타',      cls:'badge-sonata',  color:'#1a6fd4', icon:'sedan' },
   { type:'K3',       label:'K3',          cls:'badge-k3',      color:'#1e9e50', icon:'sedan' },
