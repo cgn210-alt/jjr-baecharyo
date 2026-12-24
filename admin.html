@@ -443,7 +443,7 @@ function renderOneEditor(idx) {
     '<div class="admin-car-body expand" id="body-' + idx + '"><div class="expand-inner"><div>' +
       '<div class="grid2">' +
         '<div class="field"><div class="label">운전자</div>' +
-          '<input class="field-input" id="driver-' + idx + '" value="' + esc(c.driver) + '" placeholder="이름" oninput="onDriverChange(' + idx + ')" /></div>' +
+          '<input class="field-input" id="driver-' + idx + '" value="' + esc(c.driver) + '" placeholder="이름, 이름" oninput="onDriverChange(' + idx + ')" /></div>' +
         '<div class="field"><div class="label">부서</div>' +
           '<input class="field-input" id="dept-' + idx + '" value="' + esc(c.dept) + '" placeholder="부서명" oninput="onDeptChange(' + idx + ')" /></div>' +
       '</div>' +
@@ -535,8 +535,13 @@ function removeTag(idx, pi) {
   syncCount(idx);
 }
 
+// 운전자 칸에 쉼표로 여러 명을 적으면 각각 셈
+function driverCount(s) {
+  return String(s || '').split(/[,，、\/]/).filter(function(v) { return v.trim(); }).length;
+}
+
 function syncCount(idx) {
-  var n = _cars[idx].passengers.length + (_cars[idx].driver ? 1 : 0);
+  var n = _cars[idx].passengers.length + driverCount(_cars[idx].driver);
   _cars[idx].count = n;
   var el = document.getElementById('count-' + idx);
   if (el) { el.value = n; el.style.background = '#fffbe6'; setTimeout(function(){ el.style.background=''; }, 800); }
