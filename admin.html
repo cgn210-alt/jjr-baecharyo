@@ -89,9 +89,8 @@
     /* 차량 */
     .car-summary { display:flex; align-items:center; justify-content:space-between; margin-top:12px; padding:0 4px; font-size:13.5px; color:var(--text-secondary); font-weight:500; }
     .car-summary b { color:var(--text-primary); font-weight:700; }
-    #carEditorList { margin-top:10px; }
+    #carEditorList { margin-top:10px; display:flex; flex-direction:column; gap:10px; }
     .admin-car-card { background:var(--surface); border:1px solid var(--border); border-radius:18px; box-shadow:var(--shadow); overflow:hidden; }
-    .admin-car-card + .admin-car-card { margin-top:10px; }
     .admin-car-header { display:flex; align-items:center; gap:11px; padding:12px 12px 12px 14px; cursor:pointer; user-select:none; transition:background .15s; }
     .admin-car-header:active { background:var(--surface-sub); }
     .car-badge { width:38px; height:38px; border-radius:12px; display:flex; align-items:center; justify-content:center; flex-shrink:0; }
@@ -99,7 +98,8 @@
     .car-count { flex-shrink:0; font-size:13.5px; font-weight:700; white-space:nowrap; }
     .car-count.zero { color:var(--text-muted); font-weight:500; }
     .hide-btn { width:32px; height:32px; margin:0 -4px; border:none; background:transparent; }
-    .admin-car-card.is-hidden { background:var(--surface-sub); box-shadow:none; border-style:dashed; }
+    /* 숨긴 차량은 목록 맨 아래로 (이용하는 차량이 호수 순서대로 위에 모임) */
+    .admin-car-card.is-hidden { order:1; background:var(--surface-sub); box-shadow:none; border-style:dashed; }
     .admin-car-card.is-hidden .car-badge, .admin-car-card.is-hidden .admin-car-info { opacity:.4; }
     .chevron { font-size:16px; color:var(--text-muted); transition:transform .3s var(--ease); flex-shrink:0; }
     .chevron.open { transform:rotate(180deg); }
