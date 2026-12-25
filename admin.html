@@ -436,7 +436,7 @@ function renderOneEditor(idx) {
       '<div class="admin-car-info">' +
         '<div class="car-line1"><span class="car-no">' + esc(c.no) + '</span><span class="car-type" id="hdr-type-' + idx + '">' + esc(c.type) + '</span>' +
           '<span class="car-owner" id="hdr-owner-' + idx + '"' + (c.owner ? '' : ' style="display:none"') + '>' + esc(c.owner) + '</span></div>' +
-        '<div class="car-line2"><span class="fuel-mini" id="hdr-fuel-' + idx + '">' + esc(c.fuel) + '</span><span class="car-plate" id="hdr-plate-' + idx + '">' + esc(c.plate) + '</span><span class="car-sub" id="hdr-dept-' + idx + '">' + esc(c.dept) + '</span></div>' +
+        '<div class="car-line2"><span class="fuel-mini">' + esc(c.fuel) + '</span><span class="car-plate" id="hdr-plate-' + idx + '">' + esc(c.plate) + '</span><span class="car-sub" id="hdr-dept-' + idx + '">' + esc(c.dept) + '</span></div>' +
       '</div>' +
       '<span class="car-count' + (c.count ? '' : ' zero') + '" id="hcnt-' + idx + '">' + (c.count ? c.count + '명' : '예비') + '</span>' +
       '<button type="button" class="icon-btn hide-btn" id="hide-' + idx + '" title="' + hideTitle(c) + '" aria-label="' + hideTitle(c) + '" onclick="event.stopPropagation();toggleHidden(' + idx + ')">' + eyeSvg(c.hidden) + '</button>' +
@@ -465,8 +465,7 @@ function renderOneEditor(idx) {
           '<div class="field"><div class="label">차종</div><input class="field-input" id="type-' + idx + '" value="' + esc(c.type) + '" oninput="onTypeChange(' + idx + ')" /></div>' +
           '<div class="field"><div class="label">차량 번호</div><input class="field-input" id="plate-' + idx + '" value="' + esc(c.plate) + '" oninput="onPlateChange(' + idx + ')" /></div>' +
         '</div>' +
-        '<div class="grid2">' +
-          '<div class="field"><div class="label">유종</div><input class="field-input" id="fuel-' + idx + '" value="' + esc(c.fuel) + '" placeholder="휘발유·경유" oninput="onFuelChange(' + idx + ')" /></div>' +
+        '<div style="margin-top:10px">' +
           '<div class="field"><div class="label">전용 표기</div><input class="field-input" id="owner-' + idx + '" value="' + esc(c.owner) + '" placeholder="없으면 비움" oninput="onOwnerChange(' + idx + ')" /></div>' +
         '</div>' +
       '</div></div></div>' +
@@ -637,9 +636,6 @@ function onPlateChange(idx) {
   var v = document.getElementById('plate-' + idx).value;
   document.getElementById('hdr-plate-' + idx).textContent = v;
 }
-function onFuelChange(idx) {
-  document.getElementById('hdr-fuel-' + idx).textContent = document.getElementById('fuel-' + idx).value;
-}
 function onOwnerChange(idx) {
   var v = document.getElementById('owner-' + idx).value.trim();
   var el = document.getElementById('hdr-owner-' + idx);
@@ -677,7 +673,7 @@ function collectData() {
       type:   document.getElementById('type-'   + idx).value,
       owner:  document.getElementById('owner-'  + idx).value.trim(),
       plate:  document.getElementById('plate-'  + idx).value,
-      fuel:   document.getElementById('fuel-'   + idx).value,
+      fuel:   c.fuel,
       dept:   document.getElementById('dept-'   + idx).value,
       driver: document.getElementById('driver-' + idx).value || '',
       count:  parseInt(document.getElementById('count-'  + idx).value) || 0,

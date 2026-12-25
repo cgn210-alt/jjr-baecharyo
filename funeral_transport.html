@@ -284,7 +284,6 @@ function renderCards(list) {
       '<div class="car-card-body expand' + (open ? ' open' : '') + '"><div class="expand-inner"><div>' +
         (c.owner ? '<div class="detail-row"><span class="detail-label">전용</span><span class="detail-val">' + escHtml(c.owner) + '</span></div>' : '') +
         '<div class="detail-row"><span class="detail-label">운전자</span><span class="detail-val driver">' + (escHtml(c.driver) || '미정') + '</span></div>' +
-        (c.fuel ? '<div class="detail-row"><span class="detail-label">유종</span><span class="detail-val">' + escHtml(c.fuel) + '</span></div>' : '') +
         '<div class="detail-row"><span class="detail-label">부서</span><span class="detail-val">' + (escHtml(c.dept) || '-') + '</span></div>' +
         '<div class="detail-row"><span class="detail-label">탑승인원</span><div class="passenger-chips">' + chips + '</div></div>' +
       '</div></div></div>';
