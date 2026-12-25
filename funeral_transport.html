@@ -158,7 +158,8 @@ function loadData() {
       // 관리자가 숨긴 차량은 목록·검색·총 인원에서 뺌
       cars = cars.filter(function(c) { return !c.hidden; });
       var total = cars.reduce(function(n, c) { return n + (c.count || 0); }, 0);
-      document.getElementById('totalBadge').textContent = '총 ' + total + '명';
+      var used = cars.filter(function(c) { return c.count > 0; }).length; // 인원이 배정된 차량만 셈
+      document.getElementById('totalBadge').textContent = used ? '차량 ' + used + '대 · 탑승 ' + total + '명' : '배차 전';
 
       var key = JSON.stringify(cars);
       if (key === _lastCars) return;
