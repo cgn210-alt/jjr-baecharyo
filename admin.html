@@ -436,7 +436,7 @@ function renderOneEditor(idx) {
       '<div class="admin-car-info">' +
         '<div class="car-line1"><span class="car-no">' + esc(c.no) + '</span><span class="car-type" id="hdr-type-' + idx + '">' + esc(c.type) + '</span>' +
           '<span class="car-owner" id="hdr-owner-' + idx + '"' + (c.owner ? '' : ' style="display:none"') + '>' + esc(c.owner) + '</span></div>' +
-        '<div class="car-line2"><span class="car-plate" id="hdr-plate-' + idx + '">' + esc(c.plate) + '</span>' + fuelChip(c.fuel, 'hdr-fuel-' + idx) + '<span class="car-sub" id="hdr-dept-' + idx + '">' + esc(c.dept) + '</span></div>' +
+        '<div class="car-line2"><span class="fuel-mini" id="hdr-fuel-' + idx + '">' + esc(c.fuel) + '</span><span class="car-plate" id="hdr-plate-' + idx + '">' + esc(c.plate) + '</span><span class="car-sub" id="hdr-dept-' + idx + '">' + esc(c.dept) + '</span></div>' +
       '</div>' +
       '<span class="car-count' + (c.count ? '' : ' zero') + '" id="hcnt-' + idx + '">' + (c.count ? c.count + '명' : '예비') + '</span>' +
       '<button type="button" class="icon-btn hide-btn" id="hide-' + idx + '" title="' + hideTitle(c) + '" aria-label="' + hideTitle(c) + '" onclick="event.stopPropagation();toggleHidden(' + idx + ')">' + eyeSvg(c.hidden) + '</button>' +
@@ -638,10 +638,7 @@ function onPlateChange(idx) {
   document.getElementById('hdr-plate-' + idx).textContent = v;
 }
 function onFuelChange(idx) {
-  var old = document.getElementById('hdr-fuel-' + idx);
-  var tmp = document.createElement('span');
-  tmp.innerHTML = fuelChip(document.getElementById('fuel-' + idx).value, 'hdr-fuel-' + idx);
-  old.replaceWith(tmp.firstChild);
+  document.getElementById('hdr-fuel-' + idx).textContent = document.getElementById('fuel-' + idx).value;
 }
 function onOwnerChange(idx) {
   var v = document.getElementById('owner-' + idx).value.trim();

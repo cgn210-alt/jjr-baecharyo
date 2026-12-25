@@ -50,13 +50,12 @@ button:active:not(:disabled), .tap:active { transform: scale(.97); }
 .car-owner { font-size: 11.5px; font-weight: 600; color: #5c5a55; background: #f1efea; border-radius: 6px; padding: 1px 7px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
 .car-line2 { display: flex; align-items: center; gap: 6px; margin-top: 3px; min-width: 0; }
 .car-plate {
-  flex-shrink: 0; margin-left: 40px;
+  flex-shrink: 0;
   font-size: 13px; font-weight: 600; letter-spacing: .02em; white-space: nowrap;
   font-variant-numeric: tabular-nums; color: #1a1916;
 }
-.car-fuel { flex-shrink: 0; font-size: 11.5px; font-weight: 600; line-height: 1; padding: 3px 6px; border-radius: 6px; white-space: nowrap; color: #5c5a55; background: #f1efea; }
-.car-fuel.diesel { color: #8a4b0f; background: #fdf0e3; }
-.car-fuel.gas { color: #1e6b3a; background: #e7f5ec; }
+/* 유종: 호수 바로 밑에 작게 */
+.fuel-mini { flex: 0 0 34px; font-size: 10.5px; font-weight: 500; line-height: 1; letter-spacing: -0.04em; color: #9c9990; white-space: nowrap; }
 .car-sub { font-size: 12px; color: #5c5a55; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
 
 /* 아래에서 올라오는 확인 창 */

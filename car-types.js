@@ -72,14 +72,6 @@ function applyFleet(oldCars) {
   });
 }
 
-// 유종 표시 (휘발유 초록, 경유 주황)
-function fuelChip(fuel, id) {
-  var f = String(fuel || '').trim();
-  var cls = f.indexOf('경유') >= 0 ? ' diesel' : (f.indexOf('휘발유') >= 0 ? ' gas' : '');
-  return '<span class="car-fuel' + cls + '"' + (id ? ' id="' + id + '"' : '') + (f ? '' : ' style="display:none"') + '>' +
-    f.replace(/&/g,'&amp;').replace(/</g,'&lt;') + '</span>';
-}
-
 // 배차 목적 → 기본 제목
 var PURPOSES = ['장례조문', '방문', '워크숍', '회식', '기타'];
 function purposeTitle(p) { return (p && p !== '기타') ? p + ' 차량배차' : '차량배차'; }
