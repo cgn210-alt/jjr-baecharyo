@@ -53,7 +53,8 @@
     .tabs { display:grid; grid-template-columns:1fr 1fr; gap:4px; margin-top:12px; padding:4px; background:#f1efea; border-radius:12px; }
     .tab { display:flex; align-items:center; justify-content:center; gap:6px; height:36px; border:none; border-radius:9px; background:transparent; color:var(--text-secondary); font-size:14px; font-weight:600; cursor:pointer; transition:background .25s, color .25s, box-shadow .25s; }
     .tab.on { background:#fff; color:var(--text-primary); box-shadow:0 1px 3px rgba(0,0,0,.08); }
-    .tab-count { font-size:12px; font-weight:700; color:var(--accent); background:var(--accent-bg); border-radius:10px; padding:2px 7px; line-height:1.3; }
+    .tab-count { font-size:12px; font-weight:700; color:var(--accent); background:var(--accent-bg); border-radius:10px; padding:2px 7px; line-height:1.3; white-space:nowrap; }
+    .tab-count:empty { display:none; }
     .pane { display:none; padding:4px 14px 0; }
     .pane.on { display:block; animation:appIn .3s var(--ease) both; }
     .admin-content { padding-bottom:104px; }
@@ -163,7 +164,7 @@
     </div>
     <div class="tabs">
       <button class="tab on" id="tab-info" onclick="showTab('info')">안내</button>
-      <button class="tab" id="tab-cars" onclick="showTab('cars')">차량 <span class="tab-count" id="tabCount">0명</span></button>
+      <button class="tab" id="tab-cars" onclick="showTab('cars')">차량 <span class="tab-count" id="tabCount"></span></button>
     </div>
   </div>
 
@@ -621,7 +622,7 @@ function recalcTotal() {
   document.getElementById('sumPeople').textContent = total + '명';
   document.getElementById('sumCars').textContent = used + '대';
   document.getElementById('sumAll').textContent = _cars.length + '대' + (hidden ? ' (숨김 ' + hidden + ')' : '');
-  document.getElementById('tabCount').textContent = total + '명';
+  document.getElementById('tabCount').textContent = used ? used + '대 · 탑승 ' + total + '명' : ''; // 배차 전에는 숨김
 }
 
 // 헤더 동기화
