@@ -89,7 +89,7 @@ function purposeTitle(p) { return (p && p !== '기타') ? p + ' 차량배차' : 
 var ITEM_TYPES = [
   { key:'text', name:'글',     desc:'일시·장소·안내 문장',
     icon:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 7h14M5 12h14M5 17h9"/></svg>' },
-  { key:'map',  name:'지도',   desc:'주소를 쓰면 지도와 길찾기 버튼이 나옴',
+  { key:'map',  name:'지도',   desc:'주소와 길찾기 버튼이 나옴',
     icon:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>' },
   { key:'tel',  name:'연락처', desc:'전화번호를 누르면 바로 전화',
     icon:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"/></svg>' },
@@ -104,10 +104,20 @@ function defaultInfoItems() {
     { type:'text', label:'목적',     value:'' },
     { type:'text', label:'일시',     value:'' },
     { type:'text', label:'장소',     value:'' },
-    { type:'map',  label:'주소',     value:'', url:'' },
     { type:'tel',  label:'연락처',   value:'' },
+    { type:'map',  label:'주소',     value:'', url:'' },
     { type:'text', label:'대중교통', value:'' }
   ];
+}
+
+// 예전 순서로 저장된 자료는 연락처를 주소·길찾기 바로 위로 올려 읽음 (관리자가 한 번 저장하면 그 순서를 그대로 따름)
+function telAboveMap(list) {
+  var m = list.findIndex(function(it) { return it.type === 'map'; });
+  if (m < 0) return list;
+  var after = list.slice(m);
+  return list.slice(0, m)
+    .concat(after.filter(function(it) { return it.type === 'tel'; }))
+    .concat(after.filter(function(it) { return it.type !== 'tel'; }));
 }
 
 // 저장된 안내 항목. 예전 저장본(funeral·date·place·addr·mapUrl)은 항목으로 바꿔 읽음
@@ -115,17 +125,18 @@ function infoItemsFrom(info) {
   info = info || {};
   if (info.items) {
     var arr = Array.isArray(info.items) ? info.items : Object.values(info.items);
-    return arr.filter(function(it) { return it && typeof it === 'object'; }).map(function(it) {
+    var list = arr.filter(function(it) { return it && typeof it === 'object'; }).map(function(it) {
       return { type: it.type || 'text', label: String(it.label || ''), value: String(it.value || ''), url: String(it.url || '') };
     });
+    return info.itemsVer ? list : telAboveMap(list);
   }
   var funeral = (info.purpose || '장례조문') === '장례조문';
   return [
     { type:'text', label: funeral ? '장례' : '목적', value: info.funeral || '' },
     { type:'text', label:'일시', value: info.date  || '' },
     { type:'text', label:'장소', value: info.place || '' },
-    { type:'map',  label:'주소', value: info.addr  || '', url: info.mapUrl || '' },
     { type:'tel',  label:'연락처',   value:'' },
+    { type:'map',  label:'주소', value: info.addr  || '', url: info.mapUrl || '' },
     { type:'text', label:'대중교통', value:'' }
   ];
 }

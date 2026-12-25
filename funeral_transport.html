@@ -34,17 +34,15 @@
     .info-map-row{display:block;padding:12px 0 14px;border-bottom:1px solid var(--border)}
     .info-map-row:last-child{border-bottom:none}
     .info-map-row .info-row{padding:0 0 10px;border-bottom:none}
-    .map-btns{display:grid;grid-template-columns:1fr 1fr;gap:8px}
     .info-btn.wide{display:flex;width:100%;height:44px;gap:6px;font-size:14.5px}
-    .info-btn.naver{color:#1a1916;background:#fff;border:1px solid var(--border);box-shadow:0 1px 3px rgba(0,0,0,.05)}
-    .info-btn .nv{display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;border-radius:5px;background:#03c75a;color:#fff;font-size:12px;font-weight:900;line-height:1}
     .info-btn{display:inline-flex;align-items:center;justify-content:center;height:38px;font-size:14px;font-weight:600;line-height:1;color:#fff;background:var(--accent-text);border-radius:12px;padding:0 18px;text-decoration:none;white-space:nowrap}
 
 
-    .search-wrap{padding:12px 14px 0}
-    .search-wrap input{width:100%;height:44px;font-size:15px;color:var(--text-primary);background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:0 14px;outline:none;box-shadow:var(--shadow);transition:border-color .2s}
-    .search-wrap input:focus{border-color:var(--accent-text)}
-    .search-wrap input::placeholder{color:var(--text-muted)}
+    .search-wrap{position:relative;margin:14px 14px 0}
+    .search-wrap svg{position:absolute;left:14px;top:50%;transform:translateY(-50%);color:var(--accent-text);pointer-events:none}
+    .search-wrap input{width:100%;height:48px;font-size:16px;color:var(--text-primary);background:var(--surface);border:2px solid var(--accent-text);border-radius:14px;padding:0 14px 0 43px;outline:none;transition:box-shadow .2s}
+    .search-wrap input:focus{box-shadow:0 0 0 3px rgba(26,79,156,.16)}
+    .search-wrap input::placeholder{color:#7a776f}
 
     .car-list{padding:12px 14px 28px;display:flex;flex-direction:column;gap:10px}
     .car-card{background:var(--surface);border:1px solid var(--border);border-radius:18px;box-shadow:var(--shadow);overflow:hidden}
@@ -52,9 +50,13 @@
     .car-card-header:active{background:var(--surface-sub)}
     .car-badge{width:38px;height:38px;border-radius:12px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
     .car-info{flex:1;min-width:0}
+    .car-line2 .fuel-mini{flex:0 0 34px;font-size:10.5px;font-weight:500;line-height:1;letter-spacing:-.04em;color:var(--text-muted);white-space:nowrap}
+    .car-line2 .car-plate{margin-left:0}
     .car-meta{display:flex;flex-direction:column;align-items:flex-end;gap:3px;flex-shrink:0}
     .person-count{font-size:13.5px;font-weight:600;white-space:nowrap}
     .driver-chip{display:inline-flex;align-items:center;gap:3px;height:22px;padding:0 7px 0 5px;border-radius:7px;background:#0f766e;color:#fff;font-size:12px;font-weight:600;line-height:1;white-space:nowrap}
+    .driver-chip{max-width:calc(100vw - 254px)}
+    .driver-chip span{overflow:hidden;text-overflow:ellipsis;line-height:1.4}
     .driver-chip svg{flex-shrink:0;opacity:.85}
     .detail-val.driver{font-weight:700}
     .chevron{color:var(--text-muted);font-size:18px;line-height:1;transition:transform .3s var(--ease);flex-shrink:0}
@@ -92,7 +94,8 @@
 <div class="info app-in" id="infoBox"></div>
 
 <div class="search-wrap app-in">
-  <input type="text" id="searchInput" placeholder="이름, 부서, 차량 검색" />
+  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5L21 21"/></svg>
+  <input type="search" id="searchInput" placeholder="이름·부서·차량으로 검색" aria-label="이름, 부서, 차량 검색" enterkeyhint="search" />
 </div>
 
 <div class="car-list" id="carList">
@@ -184,51 +187,6 @@ function escHtml(s) {
 }
 function isUrl(u) { return /^https?:\/\//i.test(String(u || '').trim()); }
 
-// ── 길찾기 링크에서 도착지 이름을 읽어 네이버 지도 열기에 씀 ──
-// 네이버 길찾기 주소의 좌표는 62진수(0-9a-zA-Z) 값에서 20억을 빼고 1천만으로 나눈 위도·경도
-var B62 = '0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ';
-function naverCoord(s) {
-  var n = 0;
-  for (var i = 0; i < s.length; i++) { var k = B62.indexOf(s[i]); if (k < 0) return null; n = n * 62 + k; }
-  return (n - 2e9) / 1e7;
-}
-function naverPoint(seg) {
-  if (!seg || seg === '-') return null;
-  var p;
-  try { p = decodeURIComponent(seg).split(','); } catch (e) { return null; }
-  if (p.length < 2) return null;
-  var lng = naverCoord(p[0]), lat = naverCoord(p[1]);
-  if (lng == null || lat == null || lat < 30 || lat > 45 || lng < 120 || lng > 135) return null;
-  return { ll: lat.toFixed(7) + ',' + lng.toFixed(7), name: (p[2] || '').trim() };
-}
-function routeFromLink(u) {
-  var url;
-  try { url = new URL(u); } catch (e) { return null; }
-  var parts = url.pathname.split('/').filter(Boolean);
-  if (/(^|\.)naver\.com$/.test(url.hostname)) {
-    var i = parts.indexOf('directions');
-    if (i >= 0) return { to: naverPoint(parts[i + 2]) };
-  }
-  if (/(^|\.)google\.[a-z.]+$/.test(url.hostname)) {
-    var j = parts.indexOf('dir'), pts = [];
-    if (j >= 0) {
-      for (var k = j + 1; k < parts.length; k++) {
-        if (/^(data=|@)/.test(parts[k])) break;
-        try { pts.push(decodeURIComponent(parts[k].replace(/\+/g, ' '))); } catch (e) {}
-      }
-      if (pts.length) return { to: { ll: '', name: pts[pts.length - 1] } };
-    }
-  }
-  return null;
-}
-// 지도를 누르면 여는 네이버 지도 주소 (길찾기 도착지 → 없으면 주소)
-function naverOpenUrl(addr, link) {
-  var l = String(link || '').trim();
-  if (isUrl(l) && /(^|\.)naver\.(com|me)$/.test((function(){ try { return new URL(l).hostname; } catch (e) { return ''; } })()) && !/\/directions\//.test(l)) return l;
-  var r = isUrl(l) ? routeFromLink(l) : null;
-  var name = (r && r.to && r.to.name) || addr;
-  return 'https://map.naver.com/p/search/' + encodeURIComponent(name);
-}
 function linkPhones(html) {
   return html.replace(/(0\d{1,2}[-. ]?\d{3,4}[-. ]?\d{4})/g, function(m) {
     return '<a class="tel" href="tel:' + m.replace(/\D/g, '') + '">' + m + '</a>';
@@ -238,7 +196,7 @@ function renderInfo(items) {
   var key = JSON.stringify(items);
   if (key === _lastInfo) return; // 같으면 다시 그리지 않음(지도 깜빡임 방지)
   _lastInfo = key;
-  var html = items.filter(function(it) { return String(it.value || '').trim(); }).map(function(it) {
+  var html = items.filter(function(it) { return String(it.value || '').trim() || (it.type === 'map' && isUrl(it.url)); }).map(function(it) {
     var label = '<div class="info-label">' + escHtml(it.label) + '</div>';
     var v = String(it.value).trim();
     if (it.type === 'link') {
@@ -246,14 +204,12 @@ function renderInfo(items) {
       return '<div class="info-row"><div class="info-val"><a class="info-btn" href="' + escHtml(v) + '" target="_blank" rel="noopener">' + escHtml(it.label || '링크 열기') + '</a></div></div>';
     }
     if (it.type === 'map') {
-      var q = encodeURIComponent(v);
-      var dir = isUrl(it.url) ? it.url.trim() : 'https://map.naver.com/p/search/' + q;
-      return '<div class="info-map-row"><div class="info-row">' + label + '<div class="info-val">' + escHtml(v) + '</div></div>' +
-        '<div class="map-btns">' +
-          '<a class="info-btn wide naver" href="' + escHtml(naverOpenUrl(v, it.url)) + '" target="_blank" rel="noopener"><span class="nv">N</span>네이버 지도에서 열기</a>' +
+      // 관리자가 넣은 길찾기 링크로 열고, 링크가 없으면 주소로 네이버 지도 검색
+      var dir = isUrl(it.url) ? it.url.trim() : 'https://map.naver.com/p/search/' + encodeURIComponent(v);
+      return '<div class="info-map-row">' + (v ? '<div class="info-row">' + label + '<div class="info-val">' + escHtml(v) + '</div></div>' : '') +
         '<a class="info-btn wide" href="' + escHtml(dir) + '" target="_blank" rel="noopener">' +
           '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l18-8-8 18-2-8-8-2z"/></svg>길찾기</a>' +
-        '</div></div>';
+        '</div>';
     }
     var val = escHtml(v);
     if (it.type === 'tel') val = linkPhones(val);
@@ -318,12 +274,12 @@ function renderCards(list) {
         '<div class="car-info">' +
           '<div class="car-line1"><span class="car-no">' + escHtml(c.no) + '</span><span class="car-type">' + escHtml(c.type) + '</span>' +
             (c.owner ? '<span class="car-owner">' + escHtml(c.owner) + '</span>' : '') + '</div>' +
-          '<div class="car-line2"><span class="car-plate">' + escHtml(c.plate) + '</span>' + fuelChip(c.fuel) +
+          '<div class="car-line2"><span class="fuel-mini">' + escHtml(c.fuel) + '</span><span class="car-plate">' + escHtml(c.plate) + '</span>' +
             (c.dept && !c.driver ? '<span class="car-sub">' + escHtml(c.dept) + '</span>' : '') + '</div>' +
         '</div>' +
         '<div class="car-meta">' +
           '<span class="person-count">' + (c.count ? c.count + '명' : '예비') + '</span>' +
-          (c.driver ? '<span class="driver-chip" title="운전자">' + WHEEL + escHtml(c.driver) + '</span>' : '') +
+          (c.driver ? '<span class="driver-chip" title="운전자">' + WHEEL + '<span>' + escHtml(c.driver) + '</span></span>' : '') +
         '</div>' +
         '<div class="chevron' + (open ? ' open' : '') + '">&#8964;</div>' +
       '</div>' +

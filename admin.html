@@ -119,8 +119,8 @@
     .more-body .expand-inner > div { padding-top:4px; }
     .more-body .grid2 + .grid2 { margin-top:10px; }
 
-    .reset-wrap { padding:20px 14px 0; }
-    .reset-btn { color:#c4320a; }
+    .reset-wrap { padding:14px 14px 0; }
+    .reset-btn { height:42px; color:#c4320a; background:#fff; border:1px solid #f0c4b4; }
 
     /* 저장 줄 */
     .save-bar { position:fixed; bottom:0; left:0; right:0; padding:10px 14px calc(10px + env(safe-area-inset-bottom)); background:rgba(255,255,255,.92); -webkit-backdrop-filter:blur(10px); backdrop-filter:blur(10px); border-top:1px solid var(--border); z-index:20; }
@@ -168,6 +168,12 @@
   </div>
 
   <div class="admin-content">
+    <div class="reset-wrap">
+      <button type="button" class="btn btn-sm btn-ghost btn-block reset-btn" onclick="clearContents()">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14"/></svg>새로 기록하기 · 기존 내용 한번에 지우기
+      </button>
+      <div class="hint" style="text-align:center;margin-top:6px">안내·운전자·부서·탑승인원을 지웁니다 (차량 목록은 유지)</div>
+    </div>
     <!-- 안내 -->
     <div class="pane on" id="pane-info">
       <div class="card">
@@ -190,12 +196,6 @@
       <div class="car-summary"><span>배차 <b id="sumCars">0대</b> / 전체 <span id="sumAll">0대</span></span><span>총 <b id="sumPeople">0명</b></span></div>
       <input type="hidden" id="info-total" />
       <div id="carEditorList"></div>
-    </div>
-    <div class="reset-wrap">
-      <button type="button" class="btn btn-sm btn-ghost btn-block reset-btn" onclick="clearContents()">
-        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14"/></svg>내용 비우기 (차량 목록은 그대로)
-      </button>
-      <div class="hint" style="text-align:center;margin-top:6px">안내 내용과 운전자·부서·탑승인원을 모두 비웁니다</div>
     </div>
     <div id="cgn-updated"></div>
   </div>
@@ -318,7 +318,7 @@ function setDefaultInfo() {
 
 // ── 안내 항목 편집 ───────────────────────────
 var _items = [];
-var ITEM_HINT = { text:'내용', map:'주소 (지도에 표시됨)', tel:'예: 총무 홍길동 010-0000-0000 (여러 줄 가능)', link:'https://...' };
+var ITEM_HINT = { text:'내용', map:'주소', tel:'예: 총무 홍길동 010-0000-0000 (여러 줄 가능)', link:'https://...' };
 
 var _newItem = -1;
 function renderItems() {
@@ -343,7 +343,9 @@ function renderItems() {
         ? '<input class="field-input url" type="url" placeholder="' + ITEM_HINT.link + '" value="' + esc(it.value) + '" oninput="setItem(' + i + ',\'value\',this.value)" />'
         : '<textarea class="field-input" rows="1" placeholder="' + ITEM_HINT[it.type] + '" oninput="setItem(' + i + ',\'value\',this.value);growArea(this)">' + esc(it.value) + '</textarea>') +
       (it.type === 'map'
-        ? '<input class="field-input url" type="url" placeholder="길찾기 링크 (선택, 네이버·카카오 지도 등)" value="' + esc(it.url) + '" oninput="setItem(' + i + ',\'url\',this.value)" />'
+        ? '<div class="label" style="padding:2px 4px 0">길찾기 버튼 링크</div>' +
+          '<input class="field-input url" type="url" placeholder="지도 앱에서 복사한 링크 붙여넣기" value="' + esc(it.url) + '" oninput="setItem(' + i + ',\'url\',this.value)" />' +
+          '<div class="hint" style="padding:0 4px">비워 두면 위 주소로 네이버 지도를 엽니다</div>'
         : '');
     box.appendChild(d);
   });
@@ -550,12 +552,12 @@ function syncCount(idx) {
   recalcTotal();
 }
 
-// ── 내용 비우기: 차량(번호·차종·유종·차량 번호·전용 표기)은 두고 배차 내용과 안내 내용만 비움 ──
+// ── 한번에 지우기: 차량(번호·차종·유종·차량 번호·전용 표기)은 두고 배차 내용과 안내 내용만 비움 ──
 function clearContents() {
-  appConfirm('안내 내용과 모든 차량의 운전자·부서·탑승인원을 비울까요?\n차량 목록은 그대로 둡니다.', '비우기', true).then(function(ok) {
+  appConfirm('기존 내용을 모두 지우고 새로 기록할까요?\n제목·안내 내용과 모든 차량의 운전자·부서·탑승인원이 지워지고, 안내 항목은 기본 틀로 돌아갑니다.\n저장하기를 눌러야 배차 화면에 반영됩니다.', '모두 지우기', true).then(function(ok) {
     if (!ok) return;
     _cars.forEach(function(c, idx) {
-      ['driver', 'dept', 'count'].forEach(function(k) {
+      ['driver', 'dept', 'count', 'tag-inp'].forEach(function(k) {
         var el = document.getElementById(k + '-' + idx);
         if (el) el.value = (k === 'count') ? 0 : '';
       });
@@ -565,10 +567,11 @@ function clearContents() {
       var pc = document.getElementById('pcnt-' + idx);
       if (pc) pc.textContent = '0명';
     });
-    _items.forEach(function(it) { it.value = ''; it.url = ''; });
+    _items = defaultInfoItems(); // 항목 이름에 적힌 지난 내용까지 지우고 기본 항목으로
+    document.getElementById('info-title').value = purposeTitle(_purpose);
     renderItems();
     recalcTotal();
-    showToast('비웠습니다 · 저장하면 반영됩니다');
+    showToast('모두 지웠습니다 · 저장하면 반영됩니다');
   });
 }
 
@@ -706,6 +709,7 @@ function saveToFirebase() {
       purpose: _purpose,
       title:   document.getElementById('info-title').value.trim() || purposeTitle(_purpose),
       items:   items,
+      itemsVer: 2, // 연락처를 길찾기 위로 옮긴 순서로 저장됨
       total:   document.getElementById('info-total').value,
     },
     cars: collectData(),
